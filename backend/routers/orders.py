@@ -337,20 +337,21 @@ def checkout(
         seller_order.items_snapshot = snapshot
 
     order.items_snapshot = flat_items
-    for product, _quantity in selected_lines:
-        db.add(
-            RecommendationEvent(
-                event_id=f"purchase:{order.order_number}:{product.id}",
-                user_id=user.id,
-                product_id=product.id,
-                event_type="PURCHASE",
-                weight=4.0,
-                occurred_at=utcnow(),
-                received_at=utcnow(),
-                source_context="checkout",
-                consent_snapshot=bool(user.consent),
+    if user.consent and user.personalization:
+        for product, _quantity in selected_lines:
+            db.add(
+                RecommendationEvent(
+                    event_id=f"purchase:{order.order_number}:{product.id}",
+                    user_id=user.id,
+                    product_id=product.id,
+                    event_type="PURCHASE",
+                    weight=4.0,
+                    occurred_at=utcnow(),
+                    received_at=utcnow(),
+                    source_context="checkout",
+                    consent_snapshot=True,
+                )
             )
-        )
     db.add(
             Payment(
             order_id=order.id,

@@ -227,7 +227,8 @@ developer should extend it, not recreate it.
 - Initial SQL candidates are products with `status == "Published"` and
   `stock > reserved_stock`. Final candidates must also satisfy
   `product_is_eligible`.
-- For a consenting authenticated user, the last 500 events are loaded by
+- For an authenticated user with both `consent` and `personalization` enabled,
+  the last 500 events are loaded by
   `created_at.desc()`. There is no filter on event type, age, or
   `consent_snapshot` in this retrieval.
 - `DISMISS` events add their product to the exclusion set. Other events become
@@ -237,7 +238,9 @@ developer should extend it, not recreate it.
   - same `category`: `+3.0`;
   - equal non-null `material`: `+2.0`;
   - equal non-null `style`: `+1.0`;
-  - same `artisan_id`: `+2.0`.
+  - same `artisan_id`: `+2.0` for event-based signals.
+  - when `product_id` is supplied, same `color` adds `+1.0`, and up to two
+    shared tags add `+0.5` each.
   Each similarity contribution is multiplied by the stored event weight.
   Featured products add `+0.15`, and rating adds `rating / 50.0`.
 - The final score is rounded to three decimals. Results are sorted by

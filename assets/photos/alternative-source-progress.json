@@ -1,0 +1,335 @@
+{
+  "attempted_products": {
+    "13": {
+      "query": "silver earrings",
+      "result": "candidate"
+    },
+    "14": {
+      "query": "silver necklace",
+      "result": "candidate"
+    },
+    "15": {
+      "query": "silver ring",
+      "result": "candidate"
+    },
+    "16": {
+      "query": "Organic Wave Cuff",
+      "result": "no_result"
+    },
+    "17": {
+      "query": "silver earrings",
+      "result": "candidate"
+    },
+    "18": {
+      "query": "silver pendant",
+      "result": "no_result"
+    },
+    "19": {
+      "query": "silver ring",
+      "result": "no_result"
+    },
+    "20": {
+      "query": "Double Arc Ear Cuff",
+      "result": "no_result"
+    },
+    "21": {
+      "query": "silver necklace",
+      "result": "no_result"
+    },
+    "22": {
+      "query": "silver earrings",
+      "result": "no_result"
+    },
+    "23": {
+      "query": "silver bracelet",
+      "result": "candidate"
+    },
+    "24": {
+      "query": "silver ring",
+      "result": "candidate"
+    },
+    "25": {
+      "query": "silver earrings",
+      "result": "candidate"
+    },
+    "27": {
+      "query": "silver ring",
+      "result": "candidate"
+    },
+    "28": {
+      "query": "silver bracelet",
+      "result": "candidate"
+    },
+    "29": {
+      "query": "Textured Petal Studs",
+      "result": "no_result"
+    },
+    "30": {
+      "query": "silver necklace",
+      "result": "candidate"
+    },
+    "31": {
+      "query": "linen textile",
+      "result": "candidate"
+    },
+    "32": {
+      "query": "embroidered cushion",
+      "result": "candidate"
+    },
+    "34": {
+      "query": "Botanical Thread Wall Hanging",
+      "result": "no_result"
+    },
+    "35": {
+      "query": "linen embroidered napkin",
+      "result": "candidate"
+    },
+    "36": {
+      "query": "handmade bookmark",
+      "result": "no_result"
+    },
+    "37": {
+      "query": "linen textile",
+      "result": "candidate"
+    },
+    "38": {
+      "query": "Meadow Patchwork Tote",
+      "result": "no_result"
+    },
+    "39": {
+      "query": "Hand-Stitched Leaf Wall Art",
+      "result": "no_result"
+    },
+    "40": {
+      "query": "woven textile",
+      "result": "candidate"
+    },
+    "41": {
+      "query": "embroidery hoop",
+      "result": "candidate"
+    },
+    "42": {
+      "query": "handmade coaster",
+      "result": "no_result"
+    },
+    "44": {
+      "query": "handmade candle",
+      "result": "candidate"
+    },
+    "45": {
+      "query": "handmade candle",
+      "result": "candidate"
+    },
+    "46": {
+      "query": "handmade candle",
+      "result": "candidate"
+    },
+    "47": {
+      "query": "handmade candle",
+      "result": "candidate"
+    },
+    "48": {
+      "query": "handmade candle",
+      "result": "candidate"
+    },
+    "49": {
+      "query": "handmade candle",
+      "result": "candidate"
+    },
+    "50": {
+      "query": "handmade candle",
+      "result": "no_result"
+    },
+    "51": {
+      "query": "handmade candle",
+      "result": "no_result"
+    },
+    "52": {
+      "query": "handmade candle",
+      "result": "no_result"
+    },
+    "55": {
+      "query": "ceramic cup",
+      "result": "candidate"
+    },
+    "56": {
+      "query": "ceramic bowl",
+      "result": "candidate"
+    },
+    "57": {
+      "query": "ceramic vase",
+      "result": "candidate"
+    },
+    "58": {
+      "query": "Speckled Breakfast Plate Set",
+      "result": "no_result"
+    },
+    "59": {
+      "query": "ceramic vase",
+      "result": "candidate"
+    },
+    "60": {
+      "query": "handmade ceramic",
+      "result": "candidate"
+    },
+    "61": {
+      "query": "Wavy Edge Dessert Plate",
+      "result": "no_result"
+    },
+    "62": {
+      "query": "ceramic cup",
+      "result": "candidate"
+    },
+    "63": {
+      "query": "Hand-formed Olive Dish",
+      "result": "candidate"
+    },
+    "64": {
+      "query": "Ridged Stoneware Pitcher",
+      "result": "no_result"
+    },
+    "65": {
+      "query": "ceramic bowl",
+      "result": "candidate"
+    },
+    "66": {
+      "query": "Matte Clay Dinner Plate",
+      "result": "no_result"
+    },
+    "67": {
+      "query": "Cloud Glaze Serving Platter",
+      "result": "no_result"
+    },
+    "68": {
+      "query": "ceramic cup",
+      "result": "candidate"
+    },
+    "69": {
+      "query": "Sculpted Shell Trinket Dish",
+      "result": "no_result"
+    },
+    "70": {
+      "query": "Natural Clay Utensil Holder",
+      "result": "candidate"
+    },
+    "71": {
+      "query": "ceramic vase",
+      "result": "candidate"
+    },
+    "72": {
+      "query": "Speckled Stoneware Canister",
+      "result": "no_result"
+    },
+    "73": {
+      "query": "Textured Clay Soap Dish",
+      "result": "no_result"
+    },
+    "74": {
+      "query": "ceramic bowl",
+      "result": "candidate"
+    },
+    "75": {
+      "query": "ceramic vase",
+      "result": "candidate"
+    },
+    "76": {
+      "query": "ceramic bowl",
+      "result": "candidate"
+    },
+    "77": {
+      "query": "Highland Wool Beanie",
+      "result": "no_result"
+    },
+    "78": {
+      "query": "knitted scarf",
+      "result": "candidate"
+    },
+    "79": {
+      "query": "embroidered cushion",
+      "result": "candidate"
+    },
+    "81": {
+      "query": "knitted scarf",
+      "result": "candidate"
+    },
+    "82": {
+      "query": "Soft Loop Baby Blanket",
+      "result": "no_result"
+    },
+    "83": {
+      "query": "knitted scarf",
+      "result": "candidate"
+    },
+    "84": {
+      "query": "Nordic Ribbed Mittens",
+      "result": "no_result"
+    },
+    "85": {
+      "query": "Cloud Stitch Neck Warmer",
+      "result": "no_result"
+    },
+    "86": {
+      "query": "knitted scarf",
+      "result": "candidate"
+    },
+    "87": {
+      "query": "knitted scarf",
+      "result": "candidate"
+    },
+    "88": {
+      "query": "handmade coaster",
+      "result": "no_result"
+    },
+    "89": {
+      "query": "Chunky Loop Wall Hanging",
+      "result": "candidate"
+    },
+    "90": {
+      "query": "Carved Walnut Serving Tray",
+      "result": "no_result"
+    },
+    "91": {
+      "query": "handmade candle",
+      "result": "no_result"
+    },
+    "92": {
+      "query": "wooden bookend",
+      "result": "no_result"
+    },
+    "93": {
+      "query": "wooden shelf decor",
+      "result": "no_result"
+    },
+    "94": {
+      "query": "Timber Arc Photo Frame",
+      "result": "no_result"
+    },
+    "95": {
+      "query": "ceramic bowl",
+      "result": "candidate"
+    },
+    "96": {
+      "query": "wooden bookend",
+      "result": "no_result"
+    },
+    "97": {
+      "query": "wooden bookend",
+      "result": "no_result"
+    },
+    "98": {
+      "query": "handmade coaster",
+      "result": "no_result"
+    },
+    "99": {
+      "query": "incense holder",
+      "result": "candidate"
+    },
+    "100": {
+      "query": "wooden bookend",
+      "result": "no_result"
+    }
+  },
+  "candidate_pages": 45,
+  "direct_urls": 45,
+  "downloads": 45
+}

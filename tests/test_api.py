@@ -92,6 +92,20 @@ def test_catalog_filters_are_bounded_and_database_backed(client: TestClient):
     assert any("products" in statement.lower() and "where" in statement.lower() for statement in statements)
 
 
+def test_content_recommendations_exclude_source_and_are_ordered(client: TestClient):
+    response = client.get("/api/v1/recommendations", params={"product_id": 5, "limit": 5})
+    assert response.status_code == 200
+    items = response.json()["items"]
+    assert items
+    assert all(item["id"] != 5 for item in items)
+    assert len({item["id"] for item in items}) == len(items)
+    scores = [item["score"] for item in items]
+    assert scores == sorted(scores, reverse=True)
+    assert all(isinstance(item["image"], str) and item["image"].startswith("/assets/") for item in items)
+    product_seven = next(item for item in items if item["id"] == 7)
+    assert product_seven["score"] == 6.598
+
+
 def test_seed_accounts_login(client: TestClient):
     buyer = token_for(client, "buyer@example.com", "Demo12345")
     artisan = token_for(client, "artisan@example.com", "Demo12345")
@@ -534,6 +548,236 @@ def test_invalid_upload_is_rejected_without_product_mutation(client: TestClient)
     )
     assert response.status_code == 400
     assert client.get("/api/v1/products/3").json()["images"] == before
+
+
+def _register_recommendation_user(client: TestClient, email: str, *, consent: bool = True, personalization: bool = True) -> str:
+    response = client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": email,
+            "password": "Password123",
+            "full_name": "Recommendation Test User",
+            "role": "customer",
+            "consent": consent,
+            "personalization": personalization,
+        },
+    )
+    assert response.status_code == 201, response.text
+    return response.json()["access_token"]
+
+
+def test_personalization_requires_both_consent_and_personalization(client: TestClient):
+    token = _register_recommendation_user(
+        client, "recommendation-gate@example.com", consent=True, personalization=False
+    )
+    blocked = client.post(
+        "/api/v1/recommendations/events",
+        headers=auth(token),
+        json={"product_id": 3, "event_id": "gate-blocked", "event_type": "favorite"},
+    )
+    assert blocked.status_code == 201
+    assert "not recorded" in blocked.json()["message"]
+
+    enabled = client.patch(
+        "/api/v1/users/me",
+        headers=auth(token),
+        json={"personalization": True},
+    )
+    assert enabled.status_code == 200
+    recorded = client.post(
+        "/api/v1/recommendations/events",
+        headers=auth(token),
+        json={"product_id": 3, "event_id": "gate-recorded", "event_type": "favorite"},
+    )
+    assert recorded.json()["message"] == "Event recorded"
+
+    disabled = client.patch(
+        "/api/v1/users/me",
+        headers=auth(token),
+        json={"consent": False},
+    )
+    assert disabled.status_code == 200
+    ignored = client.get("/api/v1/recommendations", headers=auth(token)).json()
+    guest = client.get("/api/v1/recommendations").json()
+    assert ignored == guest
+
+    deleted = client.delete("/api/v1/users/me/recommendation-data", headers=auth(token))
+    assert deleted.status_code == 200
+    reenabled = client.patch(
+        "/api/v1/users/me",
+        headers=auth(token),
+        json={"consent": True, "personalization": True},
+    )
+    assert reenabled.status_code == 200
+    assert client.get("/api/v1/recommendations", headers=auth(token)).json() == guest
+
+
+def test_recommendation_event_weights_and_dismissal(client: TestClient):
+    token = _register_recommendation_user(client, "recommendation-events@example.com")
+    events = [
+        ("weight-view", "view"),
+        ("weight-favorite", "favorite"),
+        ("weight-cart", "cart"),
+    ]
+    for event_id, event_type in events:
+        response = client.post(
+            "/api/v1/recommendations/events",
+            headers=auth(token),
+            json={"product_id": 3, "event_id": event_id, "event_type": event_type},
+        )
+        assert response.status_code == 201
+
+    dismissed = client.post(
+        "/api/v1/recommendations/events",
+        headers=auth(token),
+        json={"product_id": 2, "event_id": "weight-dismiss", "event_type": "dismiss"},
+    )
+    assert dismissed.status_code == 201
+    assert all(
+        item["id"] != 2
+        for item in client.get("/api/v1/recommendations", headers=auth(token)).json()["items"]
+    )
+
+    from backend.db import SessionLocal
+    from backend.models import RecommendationEvent
+
+    db = SessionLocal()
+    try:
+        weights = {
+            row.event_id: row.weight
+            for row in db.query(RecommendationEvent)
+            .filter(RecommendationEvent.event_id.in_([x[0] for x in events] + ["weight-dismiss"]))
+            .all()
+        }
+    finally:
+        db.close()
+    assert weights == {
+        "weight-view": 0.5,
+        "weight-favorite": 3.0,
+        "weight-cart": 2.0,
+        "weight-dismiss": -4.0,
+    }
+
+
+def test_recommendation_user_history_is_isolated(client: TestClient):
+    first = _register_recommendation_user(client, "recommendation-first@example.com")
+    second = _register_recommendation_user(client, "recommendation-second@example.com")
+    response = client.post(
+        "/api/v1/recommendations/events",
+        headers=auth(first),
+        json={"product_id": 3, "event_id": "first-favorite", "event_type": "favorite"},
+    )
+    assert response.status_code == 201
+    first_items = client.get("/api/v1/recommendations", headers=auth(first)).json()["items"]
+    second_items = client.get("/api/v1/recommendations", headers=auth(second)).json()["items"]
+    guest_items = client.get("/api/v1/recommendations").json()["items"]
+    assert second_items == guest_items
+    assert first_items != guest_items
+
+
+def test_recommendation_invalid_and_ineligible_products(client: TestClient):
+    token = _register_recommendation_user(client, "recommendation-invalid@example.com")
+    invalid = client.post(
+        "/api/v1/recommendations/events",
+        headers=auth(token),
+        json={"product_id": 9999, "event_type": "view"},
+    )
+    assert invalid.status_code == 404
+    malformed = client.post(
+        "/api/v1/recommendations/events",
+        headers=auth(token),
+        json={"product_id": 3, "event_type": "not-an-event"},
+    )
+    assert malformed.status_code == 422
+
+    from backend.db import SessionLocal
+    from backend.models import Product
+
+    db = SessionLocal()
+    product = db.get(Product, 3)
+    original_stock, original_status = product.stock, product.status
+    product.stock = 0
+    db.commit()
+    try:
+        assert all(
+            item["id"] != 3
+            for item in client.get("/api/v1/recommendations").json()["items"]
+        )
+    finally:
+        product.stock = original_stock
+        product.status = original_status
+        db.commit()
+        db.close()
+
+
+def test_unpublished_products_are_excluded(client: TestClient):
+    from backend.db import SessionLocal
+    from backend.models import Product
+
+    db = SessionLocal()
+    product = db.get(Product, 3)
+    original_status = product.status
+    product.status = "Unpublished"
+    db.commit()
+    try:
+        assert all(
+            item["id"] != 3
+            for item in client.get("/api/v1/recommendations").json()["items"]
+        )
+    finally:
+        product.status = original_status
+        db.commit()
+        db.close()
+
+
+def test_non_interest_events_do_not_personalize_results(client: TestClient):
+    token = _register_recommendation_user(client, "recommendation-non-interest@example.com")
+    impression = client.post(
+        "/api/v1/recommendations/events",
+        headers=auth(token),
+        json={
+            "product_id": 3,
+            "event_id": "non-interest-impression",
+            "event_type": "impression",
+            "recommendation_request_id": "request-non-interest",
+        },
+    )
+    removal = client.post(
+        "/api/v1/recommendations/events",
+        headers=auth(token),
+        json={
+            "product_id": 3,
+            "event_id": "non-interest-removal",
+            "event_type": "favorite_remove",
+        },
+    )
+    assert impression.status_code == 201
+    assert removal.status_code == 201
+    assert client.get("/api/v1/recommendations", headers=auth(token)).json() == client.get(
+        "/api/v1/recommendations"
+    ).json()
+
+
+def test_recommendation_event_history_query_is_bounded(client: TestClient):
+    from sqlalchemy import event
+    from backend.db import engine
+
+    token = _register_recommendation_user(client, "recommendation-history-limit@example.com")
+    statements: list[str] = []
+
+    def capture(_connection, _cursor, statement, _parameters, _context, _executemany):
+        statements.append(statement.lower())
+
+    event.listen(engine, "before_cursor_execute", capture)
+    try:
+        response = client.get("/api/v1/recommendations", headers=auth(token))
+    finally:
+        event.remove(engine, "before_cursor_execute", capture)
+    assert response.status_code == 200
+    assert any(
+        "recommendation_events" in statement and "limit" in statement
+        for statement in statements
+    )
 
 
 def test_managed_upload_replacement_removes_only_obsolete_asset(client: TestClient):

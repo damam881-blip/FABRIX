@@ -5,7 +5,7 @@ const byId = id => document.getElementById(id);
 const safeLoad = (key, fallback) => {try {const value=JSON.parse(localStorage.getItem(key));return value === null ? fallback : value;} catch {return fallback;}};
 let favorites = safeLoad('fabrix-favorites',[]).filter(id=>products.some(p=>p.id===id));
 let cart = safeLoad('fabrix-cart',{});
-let personalization = safeLoad('fabrix-personalization',true);
+let personalization = safeLoad('fabrix-personalization',false);
 let searchTerm = '';
 let activeCategory = '';
 let maxPrice = Infinity;
@@ -32,7 +32,10 @@ window.addEventListener('fabrix:catalog',()=>renderProducts());
 byId('personalization-toggle').setAttribute('aria-pressed',String(personalization));byId('personalization-label').textContent=personalization?'Personalization on':'Personalization off';
 byId('search-form').addEventListener('submit',e=>{e.preventDefault();searchTerm=byId('search-input').value.trim().toLowerCase();activeCategory='';maxPrice=Infinity;renderProducts();byId('trending').scrollIntoView({behavior:'smooth'});});
 byId('search-input').addEventListener('input',e=>{searchTerm=e.target.value.trim().toLowerCase();activeCategory='';maxPrice=Infinity;renderProducts();});
-byId('personalization-toggle').addEventListener('click',()=>{personalization=!personalization;byId('personalization-toggle').setAttribute('aria-pressed',String(personalization));byId('personalization-label').textContent=personalization?'Personalization on':'Personalization off';persist();toast(personalization?'Personalization enabled (demo mode)':'Personalization disabled');});
+function renderPersonalization(){byId('personalization-toggle').setAttribute('aria-pressed',String(personalization));byId('personalization-label').textContent=personalization?'Personalization on':'Personalization off';}
+function syncPersonalizationFromAPI(){const user=window.FabrixAPI?.hydrated?.user;if(!user)return;personalization=Boolean(user.consent&&user.personalization);renderPersonalization();}
+window.FabrixAPI?.ready?.then(syncPersonalizationFromAPI);
+byId('personalization-toggle').addEventListener('click',async()=>{const previous=personalization;const next=!previous;personalization=next;renderPersonalization();if(window.FabrixAPI?.enabled&&window.FabrixAPI.token()){try{await window.FabrixAPI.request('/users/me',{method:'PATCH',body:{personalization:next}});await window.FabrixAPI.hydrate();syncPersonalizationFromAPI();toast('Preference saved');}catch(error){personalization=previous;renderPersonalization();console.warn('[FABRIX recommendation tracking] personalization update failed',{status:error?.status??null});toast('Preference could not be saved');}return;}persist();toast(next?'Personalization enabled locally':'Personalization disabled locally');});
 byId('newsletter-form').addEventListener('submit',e=>{e.preventDefault();const email=byId('newsletter-email');if(!email.reportValidity())return;byId('newsletter-message').textContent='Thanks for joining! This is a demo — no email was sent.';email.value='';});
 byId('favorites-nav').addEventListener('click',()=>openDrawer('favorites'));
 byId('cart-nav').addEventListener('click',()=>openDrawer('cart'));

@@ -1,0 +1,1492 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FABRIX — Photo review decisions</title>
+<style>
+:root { color-scheme: light; --ink:#24211e; --muted:#706b65; --line:#ded8d0; --paper:#fff;
+  --accent:#765548; --green:#28754b; --red:#a43d3d; --amber:#9b6817; }
+* { box-sizing:border-box } body { margin:0; background:#f5f2ee; color:var(--ink);
+  font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif }
+.toolbar { position:sticky; top:0; z-index:10; padding:18px 24px; background:#fff;
+  border-bottom:1px solid var(--line); box-shadow:0 2px 12px #0000000d }
+.toolbar h1 { margin:0 0 5px; font-size:23px } .notice { color:var(--muted); margin:0 0 14px }
+.controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center }
+select, .export { border:1px solid #bdb5ac; border-radius:6px; background:#fff; padding:9px 11px;
+  font:inherit; cursor:pointer } .export { background:var(--accent); color:#fff; border-color:var(--accent) }
+.overview { margin:12px 0 0; color:var(--muted) } .overview strong { color:var(--ink) }
+main { max-width:1500px; margin:0 auto; padding:22px 24px 60px }
+.product-group { margin:0 0 28px; background:#ebe6e0; border:1px solid var(--line); border-radius:10px;
+  overflow:hidden } .product-header { padding:14px 16px; background:#fff; border-bottom:1px solid var(--line) }
+.product-header h2 { margin:0; font-size:18px } .product-summary { color:var(--muted); margin:3px 0 0 }
+.candidate-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(285px,1fr)); gap:14px; padding:14px }
+.candidate { background:var(--paper); border:2px solid transparent; border-radius:8px; overflow:hidden;
+  box-shadow:0 1px 4px #0000000b } .candidate[data-status="approved"] { border-color:var(--green) }
+.candidate[data-status="rejected"] { border-color:var(--red); opacity:.78 }
+.candidate[data-status="better"] { border-color:var(--amber) }
+.candidate-image { display:block; width:100%; height:270px; object-fit:contain; background:#eee9e3 }
+.candidate-body { padding:12px } .candidate-heading { display:flex; justify-content:space-between;
+  gap:8px; align-items:center; color:var(--muted); font-size:12px } code { overflow-wrap:anywhere }
+dl { display:grid; grid-template-columns:115px 1fr; gap:3px 8px; margin:11px 0; font-size:13px }
+dt { font-weight:700 } dd { margin:0; overflow-wrap:anywhere } a { color:var(--accent) }
+.decision { display:grid; grid-template-columns:1fr; gap:6px } button { border:1px solid #bbb;
+  background:#fff; border-radius:5px; padding:8px 7px; font-size:12px; font-weight:700; cursor:pointer }
+button:hover { filter:brightness(.96) } button[data-decision="approved"] { color:var(--green) }
+button[data-decision="rejected"] { color:var(--red) } button[data-decision="better"] { color:var(--amber) }
+button.selected { color:#fff!important } button[data-decision="approved"].selected { background:var(--green) }
+button[data-decision="rejected"].selected { background:var(--red) }
+button[data-decision="better"].selected { background:var(--amber) }
+.saved-state { color:var(--muted); font-size:12px; margin:8px 0 0 } .empty { text-align:center;
+  padding:50px; color:var(--muted); display:none }
+@media (max-width:650px) { .toolbar,main { padding-left:12px; padding-right:12px } .candidate-grid { padding:9px } }
+</style></head>
+<body><header class="toolbar">
+  <h1>FABRIX — Photo review decisions</h1>
+  <p class="notice">Candidate images only. No decision changes product data, storefront images, licensing, or catalog approval.</p>
+  <div class="controls">
+    <label for="filter">Filter:</label>
+    <select id="filter" aria-label="Filter candidates">
+      <option value="all">All products</option><option value="not-reviewed">Not reviewed</option>
+      <option value="approved">Approved visual match</option><option value="rejected">Rejected</option>
+      <option value="better">Needs better image</option>
+    </select>
+    <button class="export" id="export" type="button">Export Decisions CSV</button>
+  </div>
+  <p class="overview" id="overview"></p>
+</header>
+<main id="gallery">
+<section class="product-group" data-product-group="13">
+  <header class="product-header">
+    <div><h2>Product 13 — Twisted Arc Silver Earrings</h2>
+    <p class="product-summary" data-summary-for="13"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="13::product-013-source-wikimedia-5abea1d4e681.bin" data-product="13">
+  <img class="candidate-image" loading="lazy" src="product-013-source-wikimedia-5abea1d4e681.bin" alt="Candidate for Product 13">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-013-source-wikimedia-5abea1d4e681.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Selena Deckelmann</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ASilver_Parrot_Earrings.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 13">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="14">
+  <header class="product-header">
+    <div><h2>Product 14 — Solstice Layered Necklace</h2>
+    <p class="product-summary" data-summary-for="14"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="14::product-014-source-16684958.bin" data-product="14">
+  <img class="candidate-image" loading="lazy" src="product-014-source-16684958.bin" alt="Candidate for Product 14">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-014-source-16684958.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Sandro Tavares</dd>
+      <dt>Platform</dt><dd>Pexels</dd>
+      <dt>Source page</dt><dd><a href="https://www.pexels.com/photo/close-up-of-woman-necklaces-16684958/" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 14">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article>
+<article class="candidate" data-key="14::product-014-source-wikimedia-3e589494b910.bin" data-product="14">
+  <img class="candidate-image" loading="lazy" src="product-014-source-wikimedia-3e589494b910.bin" alt="Candidate for Product 14">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-014-source-wikimedia-3e589494b910.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Didier Descouens</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ACollier_MHNT_ETH_2012_23_112.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 14">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="15">
+  <header class="product-header">
+    <div><h2>Product 15 — Hammered Moon Ring</h2>
+    <p class="product-summary" data-summary-for="15"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="15::product-015-source-7958718.bin" data-product="15">
+  <img class="candidate-image" loading="lazy" src="product-015-source-7958718.bin" alt="Candidate for Product 15">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-015-source-7958718.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Ron Lach</dd>
+      <dt>Platform</dt><dd>Pexels</dd>
+      <dt>Source page</dt><dd><a href="https://www.pexels.com/photo/close-up-photo-of-a-person-wearing-a-silver-ring-7958718/" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 15">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article>
+<article class="candidate" data-key="15::product-015-source-wikimedia-b76a59080566.bin" data-product="15">
+  <img class="candidate-image" loading="lazy" src="product-015-source-wikimedia-b76a59080566.bin" alt="Candidate for Product 15">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-015-source-wikimedia-b76a59080566.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Unknown</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ACarnelian_ring_stone_with_gold_band_set_in_a_silver_ring_MET_DP142796.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 15">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="17">
+  <header class="product-header">
+    <div><h2>Product 17 — Pebble Drop Earrings</h2>
+    <p class="product-summary" data-summary-for="17"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="17::product-017-source-wikimedia-5abea1d4e681.bin" data-product="17">
+  <img class="candidate-image" loading="lazy" src="product-017-source-wikimedia-5abea1d4e681.bin" alt="Candidate for Product 17">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-017-source-wikimedia-5abea1d4e681.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Selena Deckelmann</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ASilver_Parrot_Earrings.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 17">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="20">
+  <header class="product-header">
+    <div><h2>Product 20 — Double Arc Ear Cuff</h2>
+    <p class="product-summary" data-summary-for="20"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="20::product-020-source-official-1ee9e4e8494a.bin" data-product="20">
+  <img class="candidate-image" loading="lazy" src="product-020-source-official-1ee9e4e8494a.bin" alt="Candidate for Product 20">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-020-source-official-1ee9e4e8494a.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Not stated</dd>
+      <dt>Platform</dt><dd>NonPierced</dd>
+      <dt>Source page</dt><dd><a href="https://nonpierced.com/en/products/ear-cuff-dubbel-zilver" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 20">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="23">
+  <header class="product-header">
+    <div><h2>Product 23 — Minimal Bar Bracelet</h2>
+    <p class="product-summary" data-summary-for="23"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="23::product-023-source-wikimedia-83083f14a48e.bin" data-product="23">
+  <img class="candidate-image" loading="lazy" src="product-023-source-wikimedia-83083f14a48e.bin" alt="Candidate for Product 23">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-023-source-wikimedia-83083f14a48e.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Roger Culos</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ABijouEgyptien_MHNT.ETH.2012.23.52.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 23">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="24">
+  <header class="product-header">
+    <div><h2>Product 24 — Ripple Dome Ring</h2>
+    <p class="product-summary" data-summary-for="24"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="24::product-024-source-wikimedia-b76a59080566.bin" data-product="24">
+  <img class="candidate-image" loading="lazy" src="product-024-source-wikimedia-b76a59080566.bin" alt="Candidate for Product 24">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-024-source-wikimedia-b76a59080566.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Unknown</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ACarnelian_ring_stone_with_gold_band_set_in_a_silver_ring_MET_DP142796.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 24">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="25">
+  <header class="product-header">
+    <div><h2>Product 25 — Geometric Threader Earrings</h2>
+    <p class="product-summary" data-summary-for="25"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="25::product-025-source-wikimedia-5abea1d4e681.bin" data-product="25">
+  <img class="candidate-image" loading="lazy" src="product-025-source-wikimedia-5abea1d4e681.bin" alt="Candidate for Product 25">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-025-source-wikimedia-5abea1d4e681.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Selena Deckelmann</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ASilver_Parrot_Earrings.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 25">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="27">
+  <header class="product-header">
+    <div><h2>Product 27 — Stacked Pebble Ring</h2>
+    <p class="product-summary" data-summary-for="27"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="27::product-027-source-wikimedia-b76a59080566.bin" data-product="27">
+  <img class="candidate-image" loading="lazy" src="product-027-source-wikimedia-b76a59080566.bin" alt="Candidate for Product 27">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-027-source-wikimedia-b76a59080566.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Unknown</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ACarnelian_ring_stone_with_gold_band_set_in_a_silver_ring_MET_DP142796.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 27">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="28">
+  <header class="product-header">
+    <div><h2>Product 28 — Open Form Cuff Bracelet</h2>
+    <p class="product-summary" data-summary-for="28"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="28::product-028-source-wikimedia-83083f14a48e.bin" data-product="28">
+  <img class="candidate-image" loading="lazy" src="product-028-source-wikimedia-83083f14a48e.bin" alt="Candidate for Product 28">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-028-source-wikimedia-83083f14a48e.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Roger Culos</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ABijouEgyptien_MHNT.ETH.2012.23.52.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 28">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="29">
+  <header class="product-header">
+    <div><h2>Product 29 — Textured Petal Studs</h2>
+    <p class="product-summary" data-summary-for="29"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="29::product-029-source-official-f9d2b6d03070.bin" data-product="29">
+  <img class="candidate-image" loading="lazy" src="product-029-source-official-f9d2b6d03070.bin" alt="Candidate for Product 29">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-029-source-official-f9d2b6d03070.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Not stated</dd>
+      <dt>Platform</dt><dd>Futari</dd>
+      <dt>Source page</dt><dd><a href="https://futari.in/products/bloom-textured-brass-petal-studs" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 29">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="30">
+  <header class="product-header">
+    <div><h2>Product 30 — Linear Horizon Necklace</h2>
+    <p class="product-summary" data-summary-for="30"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="30::product-030-source-wikimedia-3e589494b910.bin" data-product="30">
+  <img class="candidate-image" loading="lazy" src="product-030-source-wikimedia-3e589494b910.bin" alt="Candidate for Product 30">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-030-source-wikimedia-3e589494b910.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Didier Descouens</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ACollier_MHNT_ETH_2012_23_112.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 30">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="31">
+  <header class="product-header">
+    <div><h2>Product 31 — Wildflower Linen Wall Hoop</h2>
+    <p class="product-summary" data-summary-for="31"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="31::product-031-source-wikimedia-3c0005d06393.bin" data-product="31">
+  <img class="candidate-image" loading="lazy" src="product-031-source-wikimedia-3c0005d06393.bin" alt="Candidate for Product 31">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-031-source-wikimedia-3c0005d06393.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Unknown</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ATextile_with_Silk_and_Linen_Weave_MET_sf09-50-940d2.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 31">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="32">
+  <header class="product-header">
+    <div><h2>Product 32 — Meadow Embroidered Cushion</h2>
+    <p class="product-summary" data-summary-for="32"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="32::product-032-source-13638771.bin" data-product="32">
+  <img class="candidate-image" loading="lazy" src="product-032-source-13638771.bin" alt="Candidate for Product 32">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-032-source-13638771.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Gülşah Aydoğan</dd>
+      <dt>Platform</dt><dd>Pexels</dd>
+      <dt>Source page</dt><dd><a href="https://www.pexels.com/photo/embroidered-cushion-on-an-armchair-13638771/" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 32">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article>
+<article class="candidate" data-key="32::product-032-source-wikimedia-8396623d8e86.bin" data-product="32">
+  <img class="candidate-image" loading="lazy" src="product-032-source-wikimedia-8396623d8e86.bin" alt="Candidate for Product 32">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-032-source-wikimedia-8396623d8e86.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>이청로</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3AQing_dynasty_women%27s_embroidered_silk_robes%2C_Grand_Canal_Museum.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 32">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="35">
+  <header class="product-header">
+    <div><h2>Product 35 — Embroidered Garden Napkin Set</h2>
+    <p class="product-summary" data-summary-for="35"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="35::product-035-source-wikimedia-db8063019879.bin" data-product="35">
+  <img class="candidate-image" loading="lazy" src="product-035-source-wikimedia-db8063019879.bin" alt="Candidate for Product 35">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-035-source-wikimedia-db8063019879.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Titian</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ATablecloth_and_napkin_MET_144923.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 35">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="37">
+  <header class="product-header">
+    <div><h2>Product 37 — Floral Linen Pillow Cover</h2>
+    <p class="product-summary" data-summary-for="37"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="37::product-037-source-wikimedia-9fba09c4b4c2.bin" data-product="37">
+  <img class="candidate-image" loading="lazy" src="product-037-source-wikimedia-9fba09c4b4c2.bin" alt="Candidate for Product 37">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-037-source-wikimedia-9fba09c4b4c2.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Unknown</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ATextile_with_Silk_and_Linen_Weave_MET_sf09-50-940d1.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 37">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="40">
+  <header class="product-header">
+    <div><h2>Product 40 — Woven Petal Table Mat</h2>
+    <p class="product-summary" data-summary-for="40"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="40::product-040-source-wikimedia-d369f67b9a1d.bin" data-product="40">
+  <img class="candidate-image" loading="lazy" src="product-040-source-wikimedia-d369f67b9a1d.bin" alt="Candidate for Product 40">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-040-source-wikimedia-d369f67b9a1d.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>ShiminUfesoj</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3AItneg_woven_textile.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 40">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="41">
+  <header class="product-header">
+    <div><h2>Product 41 — Embroidered Herb Tea Towel</h2>
+    <p class="product-summary" data-summary-for="41"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="41::product-041-source-wikimedia-7ab2cab5fc88.bin" data-product="41">
+  <img class="candidate-image" loading="lazy" src="product-041-source-wikimedia-7ab2cab5fc88.bin" alt="Candidate for Product 41">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-041-source-wikimedia-7ab2cab5fc88.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Unknown</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3AFamous_Lumban_Laguna_embroidery_hoops_and_framesB.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 41">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="44">
+  <header class="product-header">
+    <div><h2>Product 44 — Amber Glow Beeswax Candle</h2>
+    <p class="product-summary" data-summary-for="44"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="44::product-044-source-wikimedia-8de7df005389.bin" data-product="44">
+  <img class="candidate-image" loading="lazy" src="product-044-source-wikimedia-8de7df005389.bin" alt="Candidate for Product 44">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-044-source-wikimedia-8de7df005389.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>AndyTheMonster</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ABall_candle_1.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 44">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="45">
+  <header class="product-header">
+    <div><h2>Product 45 — Botanical Pillar Candle</h2>
+    <p class="product-summary" data-summary-for="45"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="45::product-045-source-wikimedia-f20dd1ae9440.bin" data-product="45">
+  <img class="candidate-image" loading="lazy" src="product-045-source-wikimedia-f20dd1ae9440.bin" alt="Candidate for Product 45">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-045-source-wikimedia-f20dd1ae9440.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>AndyTheMonster</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3APillar_candles_08.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 45">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="46">
+  <header class="product-header">
+    <div><h2>Product 46 — Cedarwood Jar Candle</h2>
+    <p class="product-summary" data-summary-for="46"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="46::product-046-source-wikimedia-b33118682c85.bin" data-product="46">
+  <img class="candidate-image" loading="lazy" src="product-046-source-wikimedia-b33118682c85.bin" alt="Candidate for Product 46">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-046-source-wikimedia-b33118682c85.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>AndyTheMonster</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3APillar_candles_05.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 46">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="47">
+  <header class="product-header">
+    <div><h2>Product 47 — Sculpted Twist Candle</h2>
+    <p class="product-summary" data-summary-for="47"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="47::product-047-source-wikimedia-08163b2530d0.bin" data-product="47">
+  <img class="candidate-image" loading="lazy" src="product-047-source-wikimedia-08163b2530d0.bin" alt="Candidate for Product 47">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-047-source-wikimedia-08163b2530d0.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>AndyTheMonster</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3APillar_candles_09.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 47">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="48">
+  <header class="product-header">
+    <div><h2>Product 48 — Sandstone Candle Vessel</h2>
+    <p class="product-summary" data-summary-for="48"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="48::product-048-source-wikimedia-15f6182b8679.bin" data-product="48">
+  <img class="candidate-image" loading="lazy" src="product-048-source-wikimedia-15f6182b8679.bin" alt="Candidate for Product 48">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-048-source-wikimedia-15f6182b8679.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>AndyTheMonster</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3APillar_candles_06.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 48">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="49">
+  <header class="product-header">
+    <div><h2>Product 49 — Woodland Wick Candle</h2>
+    <p class="product-summary" data-summary-for="49"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="49::product-049-source-wikimedia-0431f9ba7e53.bin" data-product="49">
+  <img class="candidate-image" loading="lazy" src="product-049-source-wikimedia-0431f9ba7e53.bin" alt="Candidate for Product 49">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-049-source-wikimedia-0431f9ba7e53.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>AndyTheMonster</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ABall_candles_04.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 49">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="51">
+  <header class="product-header">
+    <div><h2>Product 51 — Terracotta Taper Candle Set</h2>
+    <p class="product-summary" data-summary-for="51"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="51::product-051-source-official-77a9f766cf90.bin" data-product="51">
+  <img class="candidate-image" loading="lazy" src="product-051-source-official-77a9f766cf90.bin" alt="Candidate for Product 51">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-051-source-official-77a9f766cf90.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>East Fork</dd>
+      <dt>Platform</dt><dd>East Fork</dd>
+      <dt>Source page</dt><dd><a href="https://eastfork.com/products/beeswax-church-tapers" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 51">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="55">
+  <header class="product-header">
+    <div><h2>Product 55 — Driftwood Stoneware Mug</h2>
+    <p class="product-summary" data-summary-for="55"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="55::product-055-source-wikimedia-3ed898bbfa03.bin" data-product="55">
+  <img class="candidate-image" loading="lazy" src="product-055-source-wikimedia-3ed898bbfa03.bin" alt="Candidate for Product 55">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-055-source-wikimedia-3ed898bbfa03.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Shruti.shah</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ACappuccino_coffee_in_ceramic_cup_03.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 55">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="56">
+  <header class="product-header">
+    <div><h2>Product 56 — Pebble Glaze Serving Bowl</h2>
+    <p class="product-summary" data-summary-for="56"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="56::product-056-source-wikimedia-eba2d9b3673b.bin" data-product="56">
+  <img class="candidate-image" loading="lazy" src="product-056-source-wikimedia-eba2d9b3673b.bin" alt="Candidate for Product 56">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-056-source-wikimedia-eba2d9b3673b.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Didier Descouens</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ASamrong_Sen_Vase_MHNT.PRE.2013.0.579.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 56">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="57">
+  <header class="product-header">
+    <div><h2>Product 57 — Soft Arch Ceramic Vase</h2>
+    <p class="product-summary" data-summary-for="57"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="57::product-057-source-wikimedia-751e221414b9.bin" data-product="57">
+  <img class="candidate-image" loading="lazy" src="product-057-source-wikimedia-751e221414b9.bin" alt="Candidate for Product 57">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-057-source-wikimedia-751e221414b9.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Didier Descouens</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ASamrong_Sen_Vase_MHNT.PRE.2013.0.578.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 57">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="59">
+  <header class="product-header">
+    <div><h2>Product 59 — Cloud Form Bud Vase</h2>
+    <p class="product-summary" data-summary-for="59"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="59::product-059-source-wikimedia-749ff940a3a4.bin" data-product="59">
+  <img class="candidate-image" loading="lazy" src="product-059-source-wikimedia-749ff940a3a4.bin" alt="Candidate for Product 59">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-059-source-wikimedia-749ff940a3a4.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Gary Todd</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3APreclassic_Central_Plateau_Ceramic_Anthropomorphic_Vase.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 59">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="60">
+  <header class="product-header">
+    <div><h2>Product 60 — Earthline Ceramic Planter</h2>
+    <p class="product-summary" data-summary-for="60"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="60::product-060-source-wikimedia-b8ff9c4cb088.bin" data-product="60">
+  <img class="candidate-image" loading="lazy" src="product-060-source-wikimedia-b8ff9c4cb088.bin" alt="Candidate for Product 60">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-060-source-wikimedia-b8ff9c4cb088.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Koshkinhome</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3AHandmade_Ceramic_Dishes_Samarkand_Uzbekistan.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 60">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="62">
+  <header class="product-header">
+    <div><h2>Product 62 — Sand Dune Espresso Cup</h2>
+    <p class="product-summary" data-summary-for="62"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="62::product-062-source-wikimedia-e7498ecbe30f.bin" data-product="62">
+  <img class="candidate-image" loading="lazy" src="product-062-source-wikimedia-e7498ecbe30f.bin" alt="Candidate for Product 62">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-062-source-wikimedia-e7498ecbe30f.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Shruti.shah</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ACappuccino_coffee_in_ceramic_cup_04.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 62">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="63">
+  <header class="product-header">
+    <div><h2>Product 63 — Hand-formed Olive Dish</h2>
+    <p class="product-summary" data-summary-for="63"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="63::product-063-source-wikimedia-4cb921221db6.bin" data-product="63">
+  <img class="candidate-image" loading="lazy" src="product-063-source-wikimedia-4cb921221db6.bin" alt="Candidate for Product 63">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-063-source-wikimedia-4cb921221db6.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>William A. Woodbury</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3AThe_care_of_the_hand.djvu" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 63">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="65">
+  <header class="product-header">
+    <div><h2>Product 65 — Pebble Footed Bowl</h2>
+    <p class="product-summary" data-summary-for="65"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="65::product-065-source-wikimedia-6388f11670b6.bin" data-product="65">
+  <img class="candidate-image" loading="lazy" src="product-065-source-wikimedia-6388f11670b6.bin" alt="Candidate for Product 65">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-065-source-wikimedia-6388f11670b6.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Unknown</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ACeramic_Bowl_MET_268863.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 65">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="68">
+  <header class="product-header">
+    <div><h2>Product 68 — Rounded Handle Tea Cup</h2>
+    <p class="product-summary" data-summary-for="68"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="68::product-068-source-wikimedia-f260099c8c10.bin" data-product="68">
+  <img class="candidate-image" loading="lazy" src="product-068-source-wikimedia-f260099c8c10.bin" alt="Candidate for Product 68">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-068-source-wikimedia-f260099c8c10.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Shruti.shah</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ACappuccino_coffee_in_ceramic_cup_02.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 68">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="70">
+  <header class="product-header">
+    <div><h2>Product 70 — Natural Clay Utensil Holder</h2>
+    <p class="product-summary" data-summary-for="70"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="70::product-070-source-wikimedia-44e148ef7ada.bin" data-product="70">
+  <img class="candidate-image" loading="lazy" src="product-070-source-wikimedia-44e148ef7ada.bin" alt="Candidate for Product 70">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-070-source-wikimedia-44e148ef7ada.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Anusandhani Pabna Folk</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ATraditional_Rural_Kitchen_Bangla.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 70">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="71">
+  <header class="product-header">
+    <div><h2>Product 71 — Layered Form Flower Vase</h2>
+    <p class="product-summary" data-summary-for="71"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="71::product-071-source-wikimedia-4afc757919eb.bin" data-product="71">
+  <img class="candidate-image" loading="lazy" src="product-071-source-wikimedia-4afc757919eb.bin" alt="Candidate for Product 71">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-071-source-wikimedia-4afc757919eb.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Gary Todd</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3AMaya_Late_Classic_Polychrome_Ceramic_Vase%2C_13cm.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 71">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="73">
+  <header class="product-header">
+    <div><h2>Product 73 — Textured Clay Soap Dish</h2>
+    <p class="product-summary" data-summary-for="73"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="73::product-073-source-official-9be4f5941ead.bin" data-product="73">
+  <img class="candidate-image" loading="lazy" src="product-073-source-official-9be4f5941ead.bin" alt="Candidate for Product 73">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-073-source-official-9be4f5941ead.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>studio b-du</dd>
+      <dt>Platform</dt><dd>studio b-du</dd>
+      <dt>Source page</dt><dd><a href="https://www.studiobdu.com/shop/p/ripple-ceramic-soap-dish" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 73">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="74">
+  <header class="product-header">
+    <div><h2>Product 74 — Organic Rim Pasta Bowl</h2>
+    <p class="product-summary" data-summary-for="74"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="74::product-074-source-wikimedia-5ad1b995dfbd.bin" data-product="74">
+  <img class="candidate-image" loading="lazy" src="product-074-source-wikimedia-5ad1b995dfbd.bin" alt="Candidate for Product 74">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-074-source-wikimedia-5ad1b995dfbd.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Unknown</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ACeramic_Bowl_MET_DP359564.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 74">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="75">
+  <header class="product-header">
+    <div><h2>Product 75 — Miniature Bud Vase Trio</h2>
+    <p class="product-summary" data-summary-for="75"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="75::product-075-source-wikimedia-d91dc09b4948.bin" data-product="75">
+  <img class="candidate-image" loading="lazy" src="product-075-source-wikimedia-d91dc09b4948.bin" alt="Candidate for Product 75">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-075-source-wikimedia-d91dc09b4948.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>David Paton</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ADavid_Paton_%28active_c.1923-1930%29_-_Flowers_in_a_Ceramic_Vase_on_a_Table_-_1650822_-_National_Trust.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 75">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="76">
+  <header class="product-header">
+    <div><h2>Product 76 — Hand-thrown Table Bowl</h2>
+    <p class="product-summary" data-summary-for="76"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="76::product-076-source-wikimedia-afbe6bac6e5d.bin" data-product="76">
+  <img class="candidate-image" loading="lazy" src="product-076-source-wikimedia-afbe6bac6e5d.bin" alt="Candidate for Product 76">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-076-source-wikimedia-afbe6bac6e5d.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Unknown</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ACeramic_Bowl_MET_DT12011.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 76">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="78">
+  <header class="product-header">
+    <div><h2>Product 78 — Chunky Knit Throw</h2>
+    <p class="product-summary" data-summary-for="78"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="78::product-078-source-wikimedia-6eb7d7da148d.bin" data-product="78">
+  <img class="candidate-image" loading="lazy" src="product-078-source-wikimedia-6eb7d7da148d.bin" alt="Candidate for Product 78">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-078-source-wikimedia-6eb7d7da148d.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Robert Lamb</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3AView_of_a_tree_wrapped_in_a_knitted_%22scarf%22_in_Mayesbrook_Park_-_geograph.org.uk_-_6880024.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 78">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="79">
+  <header class="product-header">
+    <div><h2>Product 79 — Ribbed Cotton Cushion</h2>
+    <p class="product-summary" data-summary-for="79"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="79::product-079-source-wikimedia-819ef9a93281.bin" data-product="79">
+  <img class="candidate-image" loading="lazy" src="product-079-source-wikimedia-819ef9a93281.bin" alt="Candidate for Product 79">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-079-source-wikimedia-819ef9a93281.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Jessie Newbery</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ACushion_cover_by_Jessie_Newbery_-_We_are_such_things_as_dreams_are_made_of.png" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 79">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="81">
+  <header class="product-header">
+    <div><h2>Product 81 — Pebble Knit Headband</h2>
+    <p class="product-summary" data-summary-for="81"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="81::product-081-source-wikimedia-728d960b3b68.bin" data-product="81">
+  <img class="candidate-image" loading="lazy" src="product-081-source-wikimedia-728d960b3b68.bin" alt="Candidate for Product 81">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-081-source-wikimedia-728d960b3b68.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Robert Lamb</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3AView_of_a_tree_wrapped_in_a_knitted_%22scarf%22_in_Mayesbrook_Park_%5E2_-_geograph.org.uk_-_6880025.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 81">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="83">
+  <header class="product-header">
+    <div><h2>Product 83 — Textured Knit Table Runner</h2>
+    <p class="product-summary" data-summary-for="83"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="83::product-083-source-wikimedia-231861bf3aa9.bin" data-product="83">
+  <img class="candidate-image" loading="lazy" src="product-083-source-wikimedia-231861bf3aa9.bin" alt="Candidate for Product 83">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-083-source-wikimedia-231861bf3aa9.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Robert Lamb</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3AView_of_a_tree_wrapped_in_a_knitted_%22scarf%22_in_Mayesbrook_Park_%5E3_-_geograph.org.uk_-_6880026.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 83">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="86">
+  <header class="product-header">
+    <div><h2>Product 86 — Hand-knit Market Tote</h2>
+    <p class="product-summary" data-summary-for="86"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="86::product-086-source-wikimedia-bbff8a2b9b92.bin" data-product="86">
+  <img class="candidate-image" loading="lazy" src="product-086-source-wikimedia-bbff8a2b9b92.bin" alt="Candidate for Product 86">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-086-source-wikimedia-bbff8a2b9b92.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>AbbieCall</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3AKnitted-scarf.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 86">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="87">
+  <header class="product-header">
+    <div><h2>Product 87 — Waffle Knit Cushion Cover</h2>
+    <p class="product-summary" data-summary-for="87"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="87::product-087-source-wikimedia-c8508349c0de.bin" data-product="87">
+  <img class="candidate-image" loading="lazy" src="product-087-source-wikimedia-c8508349c0de.bin" alt="Candidate for Product 87">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-087-source-wikimedia-c8508349c0de.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Nvss132</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3AFree_DC_scarf.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 87">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="88">
+  <header class="product-header">
+    <div><h2>Product 88 — Woodland Wool Coasters</h2>
+    <p class="product-summary" data-summary-for="88"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="88::product-088-source-official-e23e8d94f59a.bin" data-product="88">
+  <img class="candidate-image" loading="lazy" src="product-088-source-official-e23e8d94f59a.bin" alt="Candidate for Product 88">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-088-source-official-e23e8d94f59a.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Namaste Artisans</dd>
+      <dt>Platform</dt><dd>Namaste Artisans</dd>
+      <dt>Source page</dt><dd><a href="https://www.groundandkind.com/products/earth-tone-brown-wool-felt-coasters-set-of-4" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 88">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="89">
+  <header class="product-header">
+    <div><h2>Product 89 — Chunky Loop Wall Hanging</h2>
+    <p class="product-summary" data-summary-for="89"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="89::product-089-source-13211211.bin" data-product="89">
+  <img class="candidate-image" loading="lazy" src="product-089-source-13211211.bin" alt="Candidate for Product 89">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-089-source-13211211.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Maria Tyutina</dd>
+      <dt>Platform</dt><dd>Pexels</dd>
+      <dt>Source page</dt><dd><a href="https://www.pexels.com/photo/handmade-macrame-13211211/" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 89">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article>
+<article class="candidate" data-key="89::product-089-source-wikimedia-a7ad58ac31a4.bin" data-product="89">
+  <img class="candidate-image" loading="lazy" src="product-089-source-wikimedia-a7ad58ac31a4.bin" alt="Candidate for Product 89">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-089-source-wikimedia-a7ad58ac31a4.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Jim Theis</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3AThe_Eye_of_Argon.djvu" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 89">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="92">
+  <header class="product-header">
+    <div><h2>Product 92 — Geometric Wooden Bookends</h2>
+    <p class="product-summary" data-summary-for="92"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="92::product-092-source-official-4cc093a24ddd.bin" data-product="92">
+  <img class="candidate-image" loading="lazy" src="product-092-source-official-4cc093a24ddd.bin" alt="Candidate for Product 92">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-092-source-official-4cc093a24ddd.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Not stated</dd>
+      <dt>Platform</dt><dd>Anna&#x27;s Art Deco</dd>
+      <dt>Source page</dt><dd><a href="https://www.annasartdeco.com/product-page/wooden-geometric-bookends" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 92">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="95">
+  <header class="product-header">
+    <div><h2>Product 95 — Hand-carved Wooden Bowl</h2>
+    <p class="product-summary" data-summary-for="95"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="95::product-095-source-wikimedia-0601929e17c2.bin" data-product="95">
+  <img class="candidate-image" loading="lazy" src="product-095-source-wikimedia-0601929e17c2.bin" alt="Candidate for Product 95">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-095-source-wikimedia-0601929e17c2.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Unknown</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3ACeramic_Bowl_MET_DP353098.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 95">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="96">
+  <header class="product-header">
+    <div><h2>Product 96 — Minimal Oak Desk Organizer</h2>
+    <p class="product-summary" data-summary-for="96"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="96::product-096-source-official-2b4d8be8fc87.bin" data-product="96">
+  <img class="candidate-image" loading="lazy" src="product-096-source-official-2b4d8be8fc87.bin" alt="Candidate for Product 96">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-096-source-official-2b4d8be8fc87.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>NOZI</dd>
+      <dt>Platform</dt><dd>NOZI</dd>
+      <dt>Source page</dt><dd><a href="https://nozi.pl/en/organizer-m/" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 96">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section>
+<section class="product-group" data-product-group="99">
+  <header class="product-header">
+    <div><h2>Product 99 — Carved Wooden Incense Holder</h2>
+    <p class="product-summary" data-summary-for="99"></p></div>
+  </header>
+  <div class="candidate-grid">
+<article class="candidate" data-key="99::product-099-source-wikimedia-3a30fd58805c.bin" data-product="99">
+  <img class="candidate-image" loading="lazy" src="product-099-source-wikimedia-3a30fd58805c.bin" alt="Candidate for Product 99">
+  <div class="candidate-body">
+    <div class="candidate-heading"><strong>Candidate</strong><code>product-099-source-wikimedia-3a30fd58805c.bin</code></div>
+    <dl>
+      <dt>Photographer/creator</dt><dd>Trantuanviet</dd>
+      <dt>Platform</dt><dd>Wikimedia Commons</dd>
+      <dt>Source page</dt><dd><a href="https://commons.wikimedia.org/wiki/File%3AIncense_in_Vietnam.jpg" target="_blank" rel="noopener">Open source</a></dd>
+      <dt>License</dt><dd>NOT_VERIFIED</dd>
+    </dl>
+    <div class="decision" role="group" aria-label="Review decision for Product 99">
+      <button type="button" data-decision="approved">APPROVE VISUAL MATCH</button>
+      <button type="button" data-decision="rejected">REJECT</button>
+      <button type="button" data-decision="better">NEEDS BETTER IMAGE</button>
+    </div>
+    <p class="saved-state" aria-live="polite">Not reviewed</p>
+  </div>
+</article></div>
+</section></main><p class="empty" id="empty">No candidates match this filter.</p>
+<script>
+const CANDIDATES = [{"product_id": "14", "product_name": "Solstice Layered Necklace", "photographer": "Sandro Tavares", "platform": "Pexels", "source_page_url": "https://www.pexels.com/photo/close-up-of-woman-necklaces-16684958/", "source_description": "Pexels page identifies a close-up of elegant silver necklaces; direct JPEG URL was obtained from the page's Free download link. Broad match to layered necklace category; exact pendant/design remains unconfirmed.", "source_recovery_status": "RECOVERED_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://images.pexels.com/photos/16684958/pexels-photo-16684958.jpeg?cs=srgb&dl=pexels-sandro-tavares-260503371-16684958.jpg&fm=jpg", "direct_image_url_status": "VERIFIED_FROM_PEXELS_DOWNLOAD_LINK", "image_filename": "product-014-source-16684958.bin", "candidate_key": "14::product-014-source-16684958.bin"}, {"product_id": "15", "product_name": "Hammered Moon Ring", "photographer": "Ron Lach", "platform": "Pexels", "source_page_url": "https://www.pexels.com/photo/close-up-photo-of-a-person-wearing-a-silver-ring-7958718/", "source_description": "Close-up of a person wearing a silver ring", "source_recovery_status": "RECOVERED_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://images.pexels.com/photos/7958718/pexels-photo-7958718.jpeg?cs=srgb&dl=pexels-ron-lach-7958718.jpg&fm=jpg", "direct_image_url_status": "VERIFIED_FROM_PEXELS_DOWNLOAD_LINK", "image_filename": "product-015-source-7958718.bin", "candidate_key": "15::product-015-source-7958718.bin"}, {"product_id": "32", "product_name": "Meadow Embroidered Cushion", "photographer": "Gülşah Aydoğan", "platform": "Pexels", "source_page_url": "https://www.pexels.com/photo/embroidered-cushion-on-an-armchair-13638771/", "source_description": "Pexels page identifies an elegant vintage armchair and floral cushion; direct JPEG URL was obtained from the page's Free download link. Cushion category is relevant, but its floral embroidery differs from the Meadow concept and needs visual approval.", "source_recovery_status": "RECOVERED_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://images.pexels.com/photos/13638771/pexels-photo-13638771.jpeg?cs=srgb&dl=pexels-gulsahaydgn-13638771.jpg&fm=jpg", "direct_image_url_status": "VERIFIED_FROM_PEXELS_DOWNLOAD_LINK", "image_filename": "product-032-source-13638771.bin", "candidate_key": "32::product-032-source-13638771.bin"}, {"product_id": "89", "product_name": "Chunky Loop Wall Hanging", "photographer": "Maria Tyutina", "platform": "Pexels", "source_page_url": "https://www.pexels.com/photo/handmade-macrame-13211211/", "source_description": "Pexels page identifies a detailed handmade beige macrame wall hanging; direct JPEG URL was obtained from the page's Free download link. Relevant wall-hanging category and neutral color, but macrame is not confirmed as wool chunky-loop construction.", "source_recovery_status": "RECOVERED_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://images.pexels.com/photos/13211211/pexels-photo-13211211.jpeg?cs=srgb&dl=pexels-mtyutina-13211211.jpg&fm=jpg", "direct_image_url_status": "VERIFIED_FROM_PEXELS_DOWNLOAD_LINK", "image_filename": "product-089-source-13211211.bin", "candidate_key": "89::product-089-source-13211211.bin"}, {"product_id": "51", "product_name": "Terracotta Taper Candle Set", "photographer": "East Fork", "platform": "East Fork", "source_page_url": "https://eastfork.com/products/beeswax-church-tapers", "source_description": "Product page for a pair of hand-poured beeswax taper candles with a terracotta color option; close category/material/color candidate, but not confirmed to match the catalog's exact candle shape.", "source_recovery_status": "OFFICIAL_SOURCE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://eastfork.com/cdn/shop/files/25-FW-Q3-Resale-WEB-17-88.jpg?v=1755709731", "direct_image_url_status": "VERIFIED_FROM_OFFICIAL_PAGE_METADATA", "image_filename": "product-051-source-official-77a9f766cf90.bin", "candidate_key": "51::product-051-source-official-77a9f766cf90.bin"}, {"product_id": "73", "product_name": "Textured Clay Soap Dish", "photographer": "studio b-du", "platform": "studio b-du", "source_page_url": "https://www.studiobdu.com/shop/p/ripple-ceramic-soap-dish", "source_description": "Handmade slab-built ceramic soap dish with raised ripple texture and speckled glaze options; strong category and texture candidate, but exact sand color and silhouette need visual confirmation.", "source_recovery_status": "OFFICIAL_SOURCE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://images.squarespace-cdn.com/content/631645cf08adca4725ce3436/02ee1f06-eb94-4cb5-8546-9f70dfcf1408/Hero.jpg?format=2500w&content-type=image%2Fjpeg", "direct_image_url_status": "VERIFIED_FROM_OFFICIAL_PAGE_METADATA", "image_filename": "product-073-source-official-9be4f5941ead.bin", "candidate_key": "73::product-073-source-official-9be4f5941ead.bin"}, {"product_id": "88", "product_name": "Woodland Wool Coasters", "photographer": "Namaste Artisans", "platform": "Namaste Artisans", "source_page_url": "https://www.groundandkind.com/products/earth-tone-brown-wool-felt-coasters-set-of-4", "source_description": "Handmade brown and earth-tone wool felt coaster set; strong material, product-category, and color-family candidate, though the exact woodland design is not confirmed.", "source_recovery_status": "OFFICIAL_SOURCE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://www.groundandkind.com/cdn/shop/files/Brown_felt_caoster_set_of_4_1.png?v=1790124537", "direct_image_url_status": "VERIFIED_FROM_OFFICIAL_PAGE_METADATA", "image_filename": "product-088-source-official-e23e8d94f59a.bin", "candidate_key": "88::product-088-source-official-e23e8d94f59a.bin"}, {"product_id": "96", "product_name": "Minimal Oak Desk Organizer", "photographer": "NOZI", "platform": "NOZI", "source_page_url": "https://nozi.pl/en/organizer-m/", "source_description": "Handmade solid-oak desk organizer with a minimalist low-profile design and natural oak finish; strong material/category/style candidate, though exact compartment layout differs or remains unconfirmed.", "source_recovery_status": "OFFICIAL_SOURCE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://nozi.pl/gfx/2026/07/f9dcbb20-6cc0-4244-842d-7a25f76387fd.jpg", "direct_image_url_status": "VERIFIED_FROM_OFFICIAL_PAGE_METADATA", "image_filename": "product-096-source-official-2b4d8be8fc87.bin", "candidate_key": "96::product-096-source-official-2b4d8be8fc87.bin"}, {"product_id": "20", "product_name": "Double Arc Ear Cuff", "photographer": "Not stated", "platform": "NonPierced", "source_page_url": "https://nonpierced.com/en/products/ear-cuff-dubbel-zilver", "source_description": "Product page shows a silver double ear cuff formed from two smooth joined rings; strong product-form candidate, although its exact arc profile may differ from the FABRIX concept.", "source_recovery_status": "OFFICIAL_SOURCE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://nonpierced.com/cdn/shop/files/ear-cuff-dubbel-zilver.jpg?v=1792781697&width=1200", "direct_image_url_status": "VERIFIED_FROM_OFFICIAL_PAGE_METADATA", "image_filename": "product-020-source-official-1ee9e4e8494a.bin", "candidate_key": "20::product-020-source-official-1ee9e4e8494a.bin"}, {"product_id": "29", "product_name": "Textured Petal Studs", "photographer": "Not stated", "platform": "Futari", "source_page_url": "https://futari.in/products/bloom-textured-brass-petal-studs", "source_description": "Handcrafted brass floral stud earrings with a textured, three-dimensional petal design; strong material and product-style candidate, though the exact petal count and silhouette need comparison.", "source_recovery_status": "OFFICIAL_SOURCE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://futari.in/cdn/shop/files/Gemini_Generated_Image_5iiooo5iiooo5iio.png?v=1773948410", "direct_image_url_status": "VERIFIED_FROM_OFFICIAL_PAGE_METADATA", "image_filename": "product-029-source-official-f9d2b6d03070.bin", "candidate_key": "29::product-029-source-official-f9d2b6d03070.bin"}, {"product_id": "92", "product_name": "Geometric Wooden Bookends", "photographer": "Not stated", "platform": "Anna's Art Deco", "source_page_url": "https://www.annasartdeco.com/product-page/wooden-geometric-bookends", "source_description": "A pair of wooden bookends with a clearly geometric form; strong category and design-language candidate, but oak material and exact modern geometry need visual confirmation.", "source_recovery_status": "OFFICIAL_SOURCE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://static.wixstatic.com/media/2c2b1b_84a8e41933464a4a883317036d124c95~mv2.jpg/v1/fit/w_500,h_500,q_90/file.jpg", "direct_image_url_status": "VERIFIED_FROM_OFFICIAL_PAGE_METADATA", "image_filename": "product-092-source-official-4cc093a24ddd.bin", "candidate_key": "92::product-092-source-official-4cc093a24ddd.bin"}, {"product_id": "13", "product_name": "Twisted Arc Silver Earrings", "photographer": "Selena Deckelmann", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ASilver_Parrot_Earrings.jpg", "source_description": "Silver parrot earrings resting on a green background", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Silver_Parrot_Earrings.jpg/1280px-Silver_Parrot_Earrings.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-013-source-wikimedia-5abea1d4e681.bin", "candidate_key": "13::product-013-source-wikimedia-5abea1d4e681.bin"}, {"product_id": "14", "product_name": "Solstice Layered Necklace", "photographer": "Didier Descouens", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ACollier_MHNT_ETH_2012_23_112.jpg", "source_description": "Necklace consisting of silver element worked and glass beads.\nPopulation : Siwa Oasis  Egypt.\nCollector and collection:  Pierre-Henri Giscard – former collection of the Institute of Deserts and Steppes.\nDate of collection: 1978\n Materials:S ilver; glass beads\n Size : 65 x 40 x 4.5 cm", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Collier_MHNT_ETH_2012_23_112.jpg/1280px-Collier_MHNT_ETH_2012_23_112.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-014-source-wikimedia-3e589494b910.bin", "candidate_key": "14::product-014-source-wikimedia-3e589494b910.bin"}, {"product_id": "15", "product_name": "Hammered Moon Ring", "photographer": "Unknown", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ACarnelian_ring_stone_with_gold_band_set_in_a_silver_ring_MET_DP142796.jpg", "source_description": "Greek; Ring; Gems", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Carnelian_ring_stone_with_gold_band_set_in_a_silver_ring_MET_DP142796.jpg/1280px-Carnelian_ring_stone_with_gold_band_set_in_a_silver_ring_MET_DP142796.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-015-source-wikimedia-b76a59080566.bin", "candidate_key": "15::product-015-source-wikimedia-b76a59080566.bin"}, {"product_id": "17", "product_name": "Pebble Drop Earrings", "photographer": "Selena Deckelmann", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ASilver_Parrot_Earrings.jpg", "source_description": "Silver parrot earrings resting on a green background", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Silver_Parrot_Earrings.jpg/1280px-Silver_Parrot_Earrings.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-017-source-wikimedia-5abea1d4e681.bin", "candidate_key": "17::product-017-source-wikimedia-5abea1d4e681.bin"}, {"product_id": "23", "product_name": "Minimal Bar Bracelet", "photographer": "Roger Culos", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ABijouEgyptien_MHNT.ETH.2012.23.52.jpg", "source_description": "Large silver bracelet\nPopulation : Siwa Oasis Egypt.\nCollector and collection:  Pierre-Henri Giscard, Institut des déserts\nDate of collection: 20th centurydate QS:P,+1950-00-00T00:00:00Z/7\n Materials: silver\n Size : 7,5 x 8,0 x 7,0 cm", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/BijouEgyptien_MHNT.ETH.2012.23.52.jpg/1280px-BijouEgyptien_MHNT.ETH.2012.23.52.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-023-source-wikimedia-83083f14a48e.bin", "candidate_key": "23::product-023-source-wikimedia-83083f14a48e.bin"}, {"product_id": "24", "product_name": "Ripple Dome Ring", "photographer": "Unknown", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ACarnelian_ring_stone_with_gold_band_set_in_a_silver_ring_MET_DP142796.jpg", "source_description": "Greek; Ring; Gems", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Carnelian_ring_stone_with_gold_band_set_in_a_silver_ring_MET_DP142796.jpg/1280px-Carnelian_ring_stone_with_gold_band_set_in_a_silver_ring_MET_DP142796.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-024-source-wikimedia-b76a59080566.bin", "candidate_key": "24::product-024-source-wikimedia-b76a59080566.bin"}, {"product_id": "25", "product_name": "Geometric Threader Earrings", "photographer": "Selena Deckelmann", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ASilver_Parrot_Earrings.jpg", "source_description": "Silver parrot earrings resting on a green background", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Silver_Parrot_Earrings.jpg/1280px-Silver_Parrot_Earrings.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-025-source-wikimedia-5abea1d4e681.bin", "candidate_key": "25::product-025-source-wikimedia-5abea1d4e681.bin"}, {"product_id": "27", "product_name": "Stacked Pebble Ring", "photographer": "Unknown", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ACarnelian_ring_stone_with_gold_band_set_in_a_silver_ring_MET_DP142796.jpg", "source_description": "Greek; Ring; Gems", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Carnelian_ring_stone_with_gold_band_set_in_a_silver_ring_MET_DP142796.jpg/1280px-Carnelian_ring_stone_with_gold_band_set_in_a_silver_ring_MET_DP142796.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-027-source-wikimedia-b76a59080566.bin", "candidate_key": "27::product-027-source-wikimedia-b76a59080566.bin"}, {"product_id": "28", "product_name": "Open Form Cuff Bracelet", "photographer": "Roger Culos", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ABijouEgyptien_MHNT.ETH.2012.23.52.jpg", "source_description": "Large silver bracelet\nPopulation : Siwa Oasis Egypt.\nCollector and collection:  Pierre-Henri Giscard, Institut des déserts\nDate of collection: 20th centurydate QS:P,+1950-00-00T00:00:00Z/7\n Materials: silver\n Size : 7,5 x 8,0 x 7,0 cm", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/BijouEgyptien_MHNT.ETH.2012.23.52.jpg/1280px-BijouEgyptien_MHNT.ETH.2012.23.52.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-028-source-wikimedia-83083f14a48e.bin", "candidate_key": "28::product-028-source-wikimedia-83083f14a48e.bin"}, {"product_id": "30", "product_name": "Linear Horizon Necklace", "photographer": "Didier Descouens", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ACollier_MHNT_ETH_2012_23_112.jpg", "source_description": "Necklace consisting of silver element worked and glass beads.\nPopulation : Siwa Oasis  Egypt.\nCollector and collection:  Pierre-Henri Giscard – former collection of the Institute of Deserts and Steppes.\nDate of collection: 1978\n Materials:S ilver; glass beads\n Size : 65 x 40 x 4.5 cm", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Collier_MHNT_ETH_2012_23_112.jpg/1280px-Collier_MHNT_ETH_2012_23_112.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-030-source-wikimedia-3e589494b910.bin", "candidate_key": "30::product-030-source-wikimedia-3e589494b910.bin"}, {"product_id": "31", "product_name": "Wildflower Linen Wall Hoop", "photographer": "Unknown", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ATextile_with_Silk_and_Linen_Weave_MET_sf09-50-940d2.jpg", "source_description": "Spanish; Textile; Textiles-Woven", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Textile_with_Silk_and_Linen_Weave_MET_sf09-50-940d2.jpg/1280px-Textile_with_Silk_and_Linen_Weave_MET_sf09-50-940d2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-031-source-wikimedia-3c0005d06393.bin", "candidate_key": "31::product-031-source-wikimedia-3c0005d06393.bin"}, {"product_id": "32", "product_name": "Meadow Embroidered Cushion", "photographer": "이청로", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3AQing_dynasty_women%27s_embroidered_silk_robes%2C_Grand_Canal_Museum.jpg", "source_description": "Two Qing dynasty women's silk robes with embroidered borders, and an embroidered cushion cover", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Qing_dynasty_women%27s_embroidered_silk_robes%2C_Grand_Canal_Museum.jpg/1280px-Qing_dynasty_women%27s_embroidered_silk_robes%2C_Grand_Canal_Museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-032-source-wikimedia-8396623d8e86.bin", "candidate_key": "32::product-032-source-wikimedia-8396623d8e86.bin"}, {"product_id": "35", "product_name": "Embroidered Garden Napkin Set", "photographer": "Titian", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ATablecloth_and_napkin_MET_144923.jpg", "source_description": "Swiss; Tablecloth and napkin; Textiles-Embroidered", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Tablecloth_and_napkin_MET_144923.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-035-source-wikimedia-db8063019879.bin", "candidate_key": "35::product-035-source-wikimedia-db8063019879.bin"}, {"product_id": "37", "product_name": "Floral Linen Pillow Cover", "photographer": "Unknown", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ATextile_with_Silk_and_Linen_Weave_MET_sf09-50-940d1.jpg", "source_description": "Spanish; Textile; Textiles-Woven", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Textile_with_Silk_and_Linen_Weave_MET_sf09-50-940d1.jpg/1280px-Textile_with_Silk_and_Linen_Weave_MET_sf09-50-940d1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-037-source-wikimedia-9fba09c4b4c2.bin", "candidate_key": "37::product-037-source-wikimedia-9fba09c4b4c2.bin"}, {"product_id": "40", "product_name": "Woven Petal Table Mat", "photographer": "ShiminUfesoj", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3AItneg_woven_textile.jpg", "source_description": "One of the images in the Tiguian woven textile", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Itneg_woven_textile.jpg/1280px-Itneg_woven_textile.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-040-source-wikimedia-d369f67b9a1d.bin", "candidate_key": "40::product-040-source-wikimedia-d369f67b9a1d.bin"}, {"product_id": "41", "product_name": "Embroidered Herb Tea Towel", "photographer": "Unknown", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3AFamous_Lumban_Laguna_embroidery_hoops_and_framesB.jpg", "source_description": "File:Famous Lumban Laguna embroidery hoops and framesB.jpg", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Famous_Lumban_Laguna_embroidery_hoops_and_framesB.jpg/1280px-Famous_Lumban_Laguna_embroidery_hoops_and_framesB.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-041-source-wikimedia-7ab2cab5fc88.bin", "candidate_key": "41::product-041-source-wikimedia-7ab2cab5fc88.bin"}, {"product_id": "44", "product_name": "Amber Glow Beeswax Candle", "photographer": "AndyTheMonster", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ABall_candle_1.jpg", "source_description": "Hand poured Ball candle, encapsulated in a 'shell wax'.", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/6/66/Ball_candle_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-044-source-wikimedia-8de7df005389.bin", "candidate_key": "44::product-044-source-wikimedia-8de7df005389.bin"}, {"product_id": "45", "product_name": "Botanical Pillar Candle", "photographer": "AndyTheMonster", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3APillar_candles_08.jpg", "source_description": "3\" x 6\" Pillar candle", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/3/35/Pillar_candles_08.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-045-source-wikimedia-f20dd1ae9440.bin", "candidate_key": "45::product-045-source-wikimedia-f20dd1ae9440.bin"}, {"product_id": "46", "product_name": "Cedarwood Jar Candle", "photographer": "AndyTheMonster", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3APillar_candles_05.jpg", "source_description": "3\" x 6\" Pillar candle", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/4/49/Pillar_candles_05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-046-source-wikimedia-b33118682c85.bin", "candidate_key": "46::product-046-source-wikimedia-b33118682c85.bin"}, {"product_id": "47", "product_name": "Sculpted Twist Candle", "photographer": "AndyTheMonster", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3APillar_candles_09.jpg", "source_description": "3\" x 6\" Pillar candle", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Pillar_candles_09.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-047-source-wikimedia-08163b2530d0.bin", "candidate_key": "47::product-047-source-wikimedia-08163b2530d0.bin"}, {"product_id": "48", "product_name": "Sandstone Candle Vessel", "photographer": "AndyTheMonster", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3APillar_candles_06.jpg", "source_description": "3\" x 4\" Pillar Candle", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Pillar_candles_06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-048-source-wikimedia-15f6182b8679.bin", "candidate_key": "48::product-048-source-wikimedia-15f6182b8679.bin"}, {"product_id": "49", "product_name": "Woodland Wick Candle", "photographer": "AndyTheMonster", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ABall_candles_04.jpg", "source_description": "Hand poured Ball candle, encapsulated in a 'shell wax'.", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Ball_candles_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-049-source-wikimedia-0431f9ba7e53.bin", "candidate_key": "49::product-049-source-wikimedia-0431f9ba7e53.bin"}, {"product_id": "55", "product_name": "Driftwood Stoneware Mug", "photographer": "Shruti.shah", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ACappuccino_coffee_in_ceramic_cup_03.jpg", "source_description": "Cappuccino coffee in ceramic cup", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Cappuccino_coffee_in_ceramic_cup_03.jpg/1280px-Cappuccino_coffee_in_ceramic_cup_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-055-source-wikimedia-3ed898bbfa03.bin", "candidate_key": "55::product-055-source-wikimedia-3ed898bbfa03.bin"}, {"product_id": "56", "product_name": "Pebble Glaze Serving Bowl", "photographer": "Didier Descouens", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ASamrong_Sen_Vase_MHNT.PRE.2013.0.579.jpg", "source_description": "Ceramic bowl decorated\nStage: Holocene Bronze age 1800-1500 BC\nLocality: Samrong Sen, Cambodge\nSize : 18x18x19  cm\nCollection: Jean Moura", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Samrong_Sen_Vase_MHNT.PRE.2013.0.579.jpg/1280px-Samrong_Sen_Vase_MHNT.PRE.2013.0.579.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-056-source-wikimedia-eba2d9b3673b.bin", "candidate_key": "56::product-056-source-wikimedia-eba2d9b3673b.bin"}, {"product_id": "57", "product_name": "Soft Arch Ceramic Vase", "photographer": "Didier Descouens", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ASamrong_Sen_Vase_MHNT.PRE.2013.0.578.jpg", "source_description": "Ceramic Vase\nStage: Holocene Bronze age 1800-1500 BC\nLocality: Samrong Sen, Cambodge\nSize : 18x18x19  cm\nCollection: Jean Moura", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Samrong_Sen_Vase_MHNT.PRE.2013.0.578.jpg/1280px-Samrong_Sen_Vase_MHNT.PRE.2013.0.578.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-057-source-wikimedia-751e221414b9.bin", "candidate_key": "57::product-057-source-wikimedia-751e221414b9.bin"}, {"product_id": "59", "product_name": "Cloud Form Bud Vase", "photographer": "Gary Todd", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3APreclassic_Central_Plateau_Ceramic_Anthropomorphic_Vase.jpg", "source_description": "Preclassic Central Plateau Gallery, INAH, National Museum of Anthropology, Mexico City. Complete indexed photo collection at WorldHistoryPics.com.", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Preclassic_Central_Plateau_Ceramic_Anthropomorphic_Vase.jpg/1280px-Preclassic_Central_Plateau_Ceramic_Anthropomorphic_Vase.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-059-source-wikimedia-749ff940a3a4.bin", "candidate_key": "59::product-059-source-wikimedia-749ff940a3a4.bin"}, {"product_id": "60", "product_name": "Earthline Ceramic Planter", "photographer": "Koshkinhome", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3AHandmade_Ceramic_Dishes_Samarkand_Uzbekistan.jpg", "source_description": "Handcrafted ceramic dishes in Samarkand, Uzbekistan, May 2026. The pottery features traditional Central Asian patterns and decorative motifs, reflecting the region’s long-standing ceramic craftsmanship and cultural heritage. Photo by Khusen Rustamov.", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Handmade_Ceramic_Dishes_Samarkand_Uzbekistan.jpg/1280px-Handmade_Ceramic_Dishes_Samarkand_Uzbekistan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-060-source-wikimedia-b8ff9c4cb088.bin", "candidate_key": "60::product-060-source-wikimedia-b8ff9c4cb088.bin"}, {"product_id": "62", "product_name": "Sand Dune Espresso Cup", "photographer": "Shruti.shah", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ACappuccino_coffee_in_ceramic_cup_04.jpg", "source_description": "Cappuccino coffee in ceramic cup", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Cappuccino_coffee_in_ceramic_cup_04.jpg/1280px-Cappuccino_coffee_in_ceramic_cup_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-062-source-wikimedia-e7498ecbe30f.bin", "candidate_key": "62::product-062-source-wikimedia-e7498ecbe30f.bin"}, {"product_id": "63", "product_name": "Hand-formed Olive Dish", "photographer": "William A. Woodbury", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3AThe_care_of_the_hand.djvu", "source_description": "File:The care of the hand.djvu", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/The_care_of_the_hand.djvu/page1-1280px-The_care_of_the_hand.djvu.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-063-source-wikimedia-4cb921221db6.bin", "candidate_key": "63::product-063-source-wikimedia-4cb921221db6.bin"}, {"product_id": "65", "product_name": "Pebble Footed Bowl", "photographer": "Unknown", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ACeramic_Bowl_MET_268863.jpg", "source_description": "Bowl; Ceramics", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Ceramic_Bowl_MET_268863.jpg/1280px-Ceramic_Bowl_MET_268863.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-065-source-wikimedia-6388f11670b6.bin", "candidate_key": "65::product-065-source-wikimedia-6388f11670b6.bin"}, {"product_id": "68", "product_name": "Rounded Handle Tea Cup", "photographer": "Shruti.shah", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ACappuccino_coffee_in_ceramic_cup_02.jpg", "source_description": "Cappuccino coffee in ceramic cup", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Cappuccino_coffee_in_ceramic_cup_02.jpg/1280px-Cappuccino_coffee_in_ceramic_cup_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-068-source-wikimedia-f260099c8c10.bin", "candidate_key": "68::product-068-source-wikimedia-f260099c8c10.bin"}, {"product_id": "70", "product_name": "Natural Clay Utensil Holder", "photographer": "Anusandhani Pabna Folk", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ATraditional_Rural_Kitchen_Bangla.jpg", "source_description": "Traditional rural kitchen of Bengal India with bamboo walls tin roof earthen floor. Clay stove Matir Unun uses firewood jute sticks, simple utensils around. Natural ventilation keeps it cool, reflects sustainable folk lifestyle now disappearing.", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Traditional_Rural_Kitchen_Bangla.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-070-source-wikimedia-44e148ef7ada.bin", "candidate_key": "70::product-070-source-wikimedia-44e148ef7ada.bin"}, {"product_id": "71", "product_name": "Layered Form Flower Vase", "photographer": "Gary Todd", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3AMaya_Late_Classic_Polychrome_Ceramic_Vase%2C_13cm.jpg", "source_description": "Maya Gallery, INAH, National Museum of Anthropology, Mexico City. Complete indexed photo collection at WorldHistoryPics.com.", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Maya_Late_Classic_Polychrome_Ceramic_Vase%2C_13cm.jpg/1280px-Maya_Late_Classic_Polychrome_Ceramic_Vase%2C_13cm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-071-source-wikimedia-4afc757919eb.bin", "candidate_key": "71::product-071-source-wikimedia-4afc757919eb.bin"}, {"product_id": "74", "product_name": "Organic Rim Pasta Bowl", "photographer": "Unknown", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ACeramic_Bowl_MET_DP359564.jpg", "source_description": "Bowl; Ceramics", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Ceramic_Bowl_MET_DP359564.jpg/1280px-Ceramic_Bowl_MET_DP359564.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-074-source-wikimedia-5ad1b995dfbd.bin", "candidate_key": "74::product-074-source-wikimedia-5ad1b995dfbd.bin"}, {"product_id": "75", "product_name": "Miniature Bud Vase Trio", "photographer": "David Paton", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ADavid_Paton_%28active_c.1923-1930%29_-_Flowers_in_a_Ceramic_Vase_on_a_Table_-_1650822_-_National_Trust.jpg", "source_description": "File:David Paton (active c.1923-1930) - Flowers in a Ceramic Vase on a Table - 1650822 - National Trust.jpg", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/David_Paton_%28active_c.1923-1930%29_-_Flowers_in_a_Ceramic_Vase_on_a_Table_-_1650822_-_National_Trust.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-075-source-wikimedia-d91dc09b4948.bin", "candidate_key": "75::product-075-source-wikimedia-d91dc09b4948.bin"}, {"product_id": "76", "product_name": "Hand-thrown Table Bowl", "photographer": "Unknown", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ACeramic_Bowl_MET_DT12011.jpg", "source_description": "Bowl; Ceramics", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Ceramic_Bowl_MET_DT12011.jpg/1280px-Ceramic_Bowl_MET_DT12011.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-076-source-wikimedia-afbe6bac6e5d.bin", "candidate_key": "76::product-076-source-wikimedia-afbe6bac6e5d.bin"}, {"product_id": "78", "product_name": "Chunky Knit Throw", "photographer": "Robert Lamb", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3AView_of_a_tree_wrapped_in_a_knitted_%22scarf%22_in_Mayesbrook_Park_-_geograph.org.uk_-_6880024.jpg", "source_description": "View of a tree wrapped in a knitted \"scarf\" in Mayesbrook Park", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/View_of_a_tree_wrapped_in_a_knitted_%22scarf%22_in_Mayesbrook_Park_-_geograph.org.uk_-_6880024.jpg/1280px-View_of_a_tree_wrapped_in_a_knitted_%22scarf%22_in_Mayesbrook_Park_-_geograph.org.uk_-_6880024.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-078-source-wikimedia-6eb7d7da148d.bin", "candidate_key": "78::product-078-source-wikimedia-6eb7d7da148d.bin"}, {"product_id": "79", "product_name": "Ribbed Cotton Cushion", "photographer": "Jessie Newbery", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ACushion_cover_by_Jessie_Newbery_-_We_are_such_things_as_dreams_are_made_of.png", "source_description": "Embroidered cushion cover by Glasgow artist Jessie Newbery", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Cushion_cover_by_Jessie_Newbery_-_We_are_such_things_as_dreams_are_made_of.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-079-source-wikimedia-819ef9a93281.bin", "candidate_key": "79::product-079-source-wikimedia-819ef9a93281.bin"}, {"product_id": "81", "product_name": "Pebble Knit Headband", "photographer": "Robert Lamb", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3AView_of_a_tree_wrapped_in_a_knitted_%22scarf%22_in_Mayesbrook_Park_%5E2_-_geograph.org.uk_-_6880025.jpg", "source_description": "View of a tree wrapped in a knitted \"scarf\" in Mayesbrook Park #2", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/View_of_a_tree_wrapped_in_a_knitted_%22scarf%22_in_Mayesbrook_Park_%5E2_-_geograph.org.uk_-_6880025.jpg/1280px-View_of_a_tree_wrapped_in_a_knitted_%22scarf%22_in_Mayesbrook_Park_%5E2_-_geograph.org.uk_-_6880025.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-081-source-wikimedia-728d960b3b68.bin", "candidate_key": "81::product-081-source-wikimedia-728d960b3b68.bin"}, {"product_id": "83", "product_name": "Textured Knit Table Runner", "photographer": "Robert Lamb", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3AView_of_a_tree_wrapped_in_a_knitted_%22scarf%22_in_Mayesbrook_Park_%5E3_-_geograph.org.uk_-_6880026.jpg", "source_description": "View of a tree wrapped in a knitted \"scarf\" in Mayesbrook Park #3", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/View_of_a_tree_wrapped_in_a_knitted_%22scarf%22_in_Mayesbrook_Park_%5E3_-_geograph.org.uk_-_6880026.jpg/1280px-View_of_a_tree_wrapped_in_a_knitted_%22scarf%22_in_Mayesbrook_Park_%5E3_-_geograph.org.uk_-_6880026.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-083-source-wikimedia-231861bf3aa9.bin", "candidate_key": "83::product-083-source-wikimedia-231861bf3aa9.bin"}, {"product_id": "86", "product_name": "Hand-knit Market Tote", "photographer": "AbbieCall", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3AKnitted-scarf.jpg", "source_description": "Seed stitch pattern on a homemade knitted scarf. Pumpkin colored alpaca yarn.", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Knitted-scarf.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-086-source-wikimedia-bbff8a2b9b92.bin", "candidate_key": "86::product-086-source-wikimedia-bbff8a2b9b92.bin"}, {"product_id": "87", "product_name": "Waffle Knit Cushion Cover", "photographer": "Nvss132", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3AFree_DC_scarf.jpg", "source_description": "A knitted scarf reading \"Free DC\", wrapped around a pole in Washington DC.", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Free_DC_scarf.jpg/1280px-Free_DC_scarf.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-087-source-wikimedia-c8508349c0de.bin", "candidate_key": "87::product-087-source-wikimedia-c8508349c0de.bin"}, {"product_id": "89", "product_name": "Chunky Loop Wall Hanging", "photographer": "Jim Theis", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3AThe_Eye_of_Argon.djvu", "source_description": "File:The Eye of Argon.djvu", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/The_Eye_of_Argon.djvu/page1-1280px-The_Eye_of_Argon.djvu.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-089-source-wikimedia-a7ad58ac31a4.bin", "candidate_key": "89::product-089-source-wikimedia-a7ad58ac31a4.bin"}, {"product_id": "95", "product_name": "Hand-carved Wooden Bowl", "photographer": "Unknown", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3ACeramic_Bowl_MET_DP353098.jpg", "source_description": "Bowl; Ceramics", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Ceramic_Bowl_MET_DP353098.jpg/1280px-Ceramic_Bowl_MET_DP353098.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-095-source-wikimedia-0601929e17c2.bin", "candidate_key": "95::product-095-source-wikimedia-0601929e17c2.bin"}, {"product_id": "99", "product_name": "Carved Wooden Incense Holder", "photographer": "Trantuanviet", "platform": "Wikimedia Commons", "source_page_url": "https://commons.wikimedia.org/wiki/File%3AIncense_in_Vietnam.jpg", "source_description": "Incense plays an important role in Vietnamese life. It is considered as a sacred bridge to connect the visible life of human beings and the world of heaven, earth, and gods. Photo taken in Quang Phu Cau village, on the outskirts of Hanoi, Vietnam. In this picture, incense sticks are being set out to dry, after being dipped in the incense solution.", "source_recovery_status": "ALTERNATIVE_CANDIDATE", "original_visual_match_status": "NEEDS_VISUAL_MATCH", "license_status": "NOT_VERIFIED", "direct_image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Incense_in_Vietnam.jpg/1280px-Incense_in_Vietnam.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "direct_image_url_status": "VERIFIED_FROM_WIKIMEDIA_IMAGEINFO", "image_filename": "product-099-source-wikimedia-3a30fd58805c.bin", "candidate_key": "99::product-099-source-wikimedia-3a30fd58805c.bin"}];
+const STORAGE_KEY = "fabrix-photo-review-decisions-v1";
+const labels = {approved:"Approved visual match", rejected:"Rejected", better:"Needs better image"};
+let decisions = {};
+try { decisions = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (_) { decisions = {}; }
+const cards = [...document.querySelectorAll(".candidate")];
+const groups = [...document.querySelectorAll(".product-group")];
+const filter = document.querySelector("#filter");
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(decisions)); }
+function cardDecision(card) { return decisions[card.dataset.key] || ""; }
+function applyCard(card) {
+  const value = cardDecision(card);
+  card.dataset.status = value;
+  card.querySelectorAll("button[data-decision]").forEach(button =>
+    button.classList.toggle("selected", button.dataset.decision === value));
+  card.querySelector(".saved-state").textContent = value ? labels[value] : "Not reviewed";
+}
+function update() {
+  const wanted = filter.value;
+  let visible = 0, reviewed = 0, approved = 0, rejected = 0, better = 0;
+  cards.forEach(card => {
+    const value = cardDecision(card);
+    if (value) { reviewed++; if (value==="approved") approved++; if (value==="rejected") rejected++; if (value==="better") better++; }
+    const show = wanted === "all" || (wanted === "not-reviewed" ? !value : value === wanted);
+    card.hidden = !show; if (show) visible++;
+    applyCard(card);
+  });
+  groups.forEach(group => {
+    const members = cards.filter(card => card.dataset.product === group.dataset.productGroup);
+    const shown = members.some(card => !card.hidden);
+    group.hidden = !shown;
+    const counts = {total:members.length, reviewed:members.filter(card => cardDecision(card)).length,
+      approved:members.filter(card => cardDecision(card)==="approved").length,
+      rejected:members.filter(card => cardDecision(card)==="rejected").length,
+      better:members.filter(card => cardDecision(card)==="better").length};
+    group.querySelector(".product-summary").textContent =
+      `${counts.total} candidate${counts.total===1?"":"s"} · ${counts.reviewed} reviewed · ${counts.approved} approved · ${counts.rejected} rejected · ${counts.better} need better image`;
+  });
+  document.querySelector("#overview").innerHTML =
+    `<strong>${CANDIDATES.length}</strong> candidates · <strong>${new Set(CANDIDATES.map(x=>x.product_id)).size}</strong> products · ` +
+    `<strong>${reviewed}</strong> reviewed · <strong>${approved}</strong> approved · <strong>${rejected}</strong> rejected · <strong>${better}</strong> need better image`;
+  document.querySelector("#empty").style.display = visible ? "none" : "block";
+}
+cards.forEach(card => card.querySelectorAll("button[data-decision]").forEach(button => button.addEventListener("click", () => {
+  const key = card.dataset.key;
+  decisions[key] = button.dataset.decision;
+  save(); update();
+})));
+filter.addEventListener("change", update);
+document.querySelector("#export").addEventListener("click", () => {
+  const columns = ["product_id","product_name","candidate_key","decision","photographer","platform","source_page_url","license_status","image_filename"];
+  const lines = [columns.join(",")];
+  CANDIDATES.forEach(row => {
+    const values = [row.product_id,row.product_name,row.candidate_key,decisions[row.candidate_key] || "NOT_REVIEWED",
+      row.photographer,row.platform,row.source_page_url,row.license_status,row.image_filename];
+    lines.push(values.map(value => `"${String(value ?? "").replaceAll('"','""')}"`).join(","));
+  });
+  const blob = new Blob(["﻿" + lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob); const link = document.createElement("a");
+  link.href = url; link.download = "fabrix-photo-review-decisions.csv"; link.click(); URL.revokeObjectURL(url);
+});
+update();
+</script></body></html>

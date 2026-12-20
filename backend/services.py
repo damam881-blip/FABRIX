@@ -115,10 +115,15 @@ def create_recommendation_snapshot(db: Session, actor_id: int | None = None) -> 
     eligible = [
         event for event in events
         if event.user_id is None
-        or (event.user_id in users and users[event.user_id].consent and users[event.user_id].is_active)
+        or (
+            event.user_id in users
+            and users[event.user_id].consent
+            and users[event.user_id].personalization
+            and users[event.user_id].is_active
+        )
     ]
     reasons = {
-        "consent_or_inactive_user": len(events) - len(eligible),
+        "consent_or_personalization_or_inactive_user": len(events) - len(eligible),
         "retention": 0,
     }
     watermark = max((event.received_at for event in events), default=None)
@@ -128,6 +133,7 @@ def create_recommendation_snapshot(db: Session, actor_id: int | None = None) -> 
         taxonomy_version="v1",
         criteria={
             "consent_required_for_authenticated_events": True,
+            "personalization_required_for_authenticated_events": True,
             "active_users_only": True,
             "retention_days": 90,
         },

@@ -27,6 +27,13 @@
 
   let suppressWriteThrough = false;
   let cartTimer = null;
+  const trackingWarning = (kind, error) => {
+    // Keep tracking failures visible during development without exposing
+    // tokens, emails, or response bodies. Shopping remains usable.
+    console.warn(`[FABRIX recommendation tracking] ${kind} failed`, {
+      status: error?.status ?? null,
+    });
+  };
   const storage = {
     set(key, value) {
       suppressWriteThrough = true;
@@ -251,15 +258,19 @@
       if (entries.length) {
         try {
           await this.request("/cart/sync", { method: "POST", body: { items: entries } });
-        } catch {
-          /* Keep server cart if migration fails. */
+        } catch (error) {
+          trackingWarning("initial cart synchronization", error);
         }
       }
       const favorites = read("fabrix-favorites", []);
       if (Array.isArray(favorites)) {
-        await Promise.allSettled(
-          favorites.map((id) => this.request(`/favorites/${Number(id)}`, { method: "POST" }))
-        );
+        for (const id of favorites) {
+          try {
+            await this.request(`/favorites/${Number(id)}`, { method: "POST" });
+          } catch (error) {
+            trackingWarning("initial favorite synchronization", error);
+          }
+        }
       }
     },
 
@@ -460,13 +471,25 @@
     if (!Array.isArray(after) || !Array.isArray(before)) return;
     const added = after.filter((id) => !before.includes(id));
     const removed = before.filter((id) => !after.includes(id));
-    await Promise.allSettled([
-      ...added.map((id) => bridge.request(`/favorites/${Number(id)}`, { method: "POST" })),
-      ...removed.map((id) => bridge.request(`/favorites/${Number(id)}`, { method: "DELETE" })),
-      ...added.map((id) =>
-        bridge.event(id, "FAVORITE_ADD", `fav-${Date.now()}-${id}-${Math.random().toString(36).slice(2, 7)}`)
-      ),
-    ]);
+    for (const id of added) {
+      try {
+        await bridge.request(`/favorites/${Number(id)}`, { method: "POST" });
+        await bridge.event(
+          id,
+          "FAVORITE_ADD",
+          `fav-${Date.now()}-${id}-${Math.random().toString(36).slice(2, 7)}`
+        );
+      } catch (error) {
+        trackingWarning("favorite add", error);
+      }
+    }
+    for (const id of removed) {
+      try {
+        await bridge.request(`/favorites/${Number(id)}`, { method: "DELETE" });
+      } catch (error) {
+        trackingWarning("favorite removal", error);
+      }
+    }
   }
 
   function scheduleCartSync(value, beforeValue) {
@@ -483,17 +506,24 @@
       const items = Object.entries(parsed || {})
         .map(([product_id, quantity]) => ({ product_id: Number(product_id), quantity: Number(quantity) }))
         .filter((item) => Number.isInteger(item.product_id) && item.quantity > 0);
-      await bridge.request("/cart/sync", { method: "POST", body: { items } }).catch(() => null);
+      try {
+        await bridge.request("/cart/sync", { method: "POST", body: { items } });
+      } catch (error) {
+        trackingWarning("cart synchronization", error);
+        return;
+      }
       const added = items.filter((item) => !Number(before[item.product_id]));
-      await Promise.allSettled(
-        added.map((item) =>
-          bridge.event(
+      for (const item of added) {
+        try {
+          await bridge.event(
             item.product_id,
             "CART_ADD",
             `cart-${Date.now()}-${item.product_id}-${Math.random().toString(36).slice(2, 7)}`
-          )
-        )
-      );
+          );
+        } catch (error) {
+          trackingWarning("cart add", error);
+        }
+      }
     }, 250);
   }
 
@@ -513,7 +543,8 @@
       nativeSet(ENABLED_KEY, "1");
       await bridge.loadCatalog();
       if (bridge.token()) await bridge.hydrate();
-    } catch {
+    } catch (error) {
+      trackingWarning("API initialization", error);
       bridge.enabled = false;
     } finally {
       document.documentElement.dataset.fabrixApi = bridge.enabled ? "online" : "offline";

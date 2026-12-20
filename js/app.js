@@ -6,7 +6,7 @@ const page=location.pathname.split('/').pop().replace('.html','');
 const root=document.getElementById('app-root');
 const KEY='fabrix2-demo-v6';
 const get=(key,def)=>{try{const x=JSON.parse(localStorage.getItem(key));return x??def;}catch{return def;}};
-const seed={user:null,addresses:[],orders:[],store:{name:'Your Handmade Studio',story:'',state:'Draft',notes:''},drafts:[],reports:[],reviews:[],notifications:[],adminStores:[],adminProducts:[],adminSellerOrders:[],sellerOrders:[],stats:null,personalization:true,consent:true};
+const seed={user:null,addresses:[],orders:[],store:{name:'Your Handmade Studio',story:'',state:'Draft',notes:''},drafts:[],reports:[],reviews:[],notifications:[],adminStores:[],adminProducts:[],adminSellerOrders:[],sellerOrders:[],stats:null,personalization:false,consent:false};
 let s={...seed,...get(KEY,{})};
 if(window.FabrixAPI?.token()){
   try{
@@ -100,7 +100,8 @@ function checkout(){let items=validCart();if(!items.length){root.innerHTML=empty
       sessionStorage.setItem('fabrix-checkout-key',key);
       try{
         const result=await api().checkout({address:apiAddress(address),payment_method:'sandbox',shipping_method:'standard',idempotency_key:key,items:fresh.map(x=>({product_id:x.product.id,quantity:x.qty}))});
-        await Promise.allSettled(fresh.map(x=>api().event(x.product.id,'PURCHASE',`buy-${key}-${x.product.id}`)));
+        // Purchase events are created by the backend checkout transaction.
+        // The browser must never submit trusted PURCHASE events.
         sessionStorage.removeItem('fabrix-checkout-key');
         await api().hydrate();
         syncFromAPI();
@@ -171,7 +172,7 @@ function auth(){
  }
  draw();
 }
-function account(){if(userGuard('account.html'))return;root.innerHTML=`<nav class="app-nav"><a href="account.html" aria-current="page">Profile</a><a href="orders.html">My orders</a><a href="favorites.html">Saved pieces</a><a href="seller.html">Artisan workspace</a><button class="app-btn outline" type="button" id="account-sign-out">Sign out ↗</button></nav><div class="app-grid"><div class="app-stack"><section class="app-panel"><h2>My profile</h2><form id="profile-form" class="app-form"><label>Display name<input name="name" value="${escape(s.user.name)}" required maxlength="80"></label><label>Account email (demo identifier)<input value="${escape(s.user.email)}" readonly></label><button class="app-btn" type="submit">Save profile</button></form></section><section class="app-panel"><div class="app-row"><h2>Saved addresses</h2><button class="app-btn outline" id="add-address">Add address</button></div><div id="addresses">${s.addresses.length?s.addresses.map((x,i)=>`<div class="app-row"><p>${escape(x.fullName)} · ${escape(x.street)}, ${escape(x.city)}, ${escape(x.country)}</p><button class="app-btn text" data-remove-address="${i}">Remove</button></div>`).join(''): '<p class="app-muted">No saved addresses yet.</p>'}</div><form id="address-form" class="app-form app-hidden"><div class="app-two"><label>Recipient <input name="fullName" required value="${escape(s.user.name)}"></label><label>Email <input type="email" name="email" required value="${escape(s.user.email)}"></label></div><label>Phone <input name="phone" required></label><label>Street <input name="street" required></label><div class="app-two"><label>City <input name="city" required></label><label>Country <input name="country" required></label></div><label>Postal code <input name="postal" required></label><button class="app-btn">Save address locally</button></form></section></div><div class="app-stack"><section class="app-panel soft"><h2>Shopping privacy</h2><label class="app-check"><input type="checkbox" id="personalization" ${s.personalization?'checked':''}>Enable personalized recommendations (demo)</label><p class="app-muted app-mini">With this switched off, only general discovery appears. No actual ML data is collected or sent to a service in this static build.</p><button class="app-btn outline" id="clear-preferences">Clear local shopping preferences</button></section><section class="app-panel"><h2>Updates</h2>${s.notifications.length?s.notifications.slice(0,5).map(n=>`<p class="app-muted app-mini">${escape(n.when)} · ${escape(n.message)}</p>`).join(''):'<p class="app-muted">No local notifications.</p>'}</section>${link('orders.html','View order history')}</div></div>${notice()}`;
+function account(){if(userGuard('account.html'))return;root.innerHTML=`<nav class="app-nav"><a href="account.html" aria-current="page">Profile</a><a href="orders.html">My orders</a><a href="favorites.html">Saved pieces</a><a href="seller.html">Artisan workspace</a><button class="app-btn outline" type="button" id="account-sign-out">Sign out ↗</button></nav><div class="app-grid"><div class="app-stack"><section class="app-panel"><h2>My profile</h2><form id="profile-form" class="app-form"><label>Display name<input name="name" value="${escape(s.user.name)}" required maxlength="80"></label><label>Account email (demo identifier)<input value="${escape(s.user.email)}" readonly></label><button class="app-btn" type="submit">Save profile</button></form></section><section class="app-panel"><div class="app-row"><h2>Saved addresses</h2><button class="app-btn outline" id="add-address">Add address</button></div><div id="addresses">${s.addresses.length?s.addresses.map((x,i)=>`<div class="app-row"><p>${escape(x.fullName)} · ${escape(x.street)}, ${escape(x.city)}, ${escape(x.country)}</p><button class="app-btn text" data-remove-address="${i}">Remove</button></div>`).join(''): '<p class="app-muted">No saved addresses yet.</p>'}</div><form id="address-form" class="app-form app-hidden"><div class="app-two"><label>Recipient <input name="fullName" required value="${escape(s.user.name)}"></label><label>Email <input type="email" name="email" required value="${escape(s.user.email)}"></label></div><label>Phone <input name="phone" required></label><label>Street <input name="street" required></label><div class="app-two"><label>City <input name="city" required></label><label>Country <input name="country" required></label></div><label>Postal code <input name="postal" required></label><button class="app-btn">Save address locally</button></form></section></div><div class="app-stack"><section class="app-panel soft"><h2>Shopping privacy</h2><label class="app-check"><input type="checkbox" id="consent" ${s.consent?'checked':''}>Allow permitted shopping activity to be stored</label><label class="app-check"><input type="checkbox" id="personalization" ${s.personalization?'checked':''}>Use permitted activity for personalized recommendations</label><p class="app-muted app-mini">With this switched off, only general discovery appears. No actual ML data is collected or sent to a service in this static build.</p><button class="app-btn outline" id="clear-preferences">Clear local shopping preferences</button></section><section class="app-panel"><h2>Updates</h2>${s.notifications.length?s.notifications.slice(0,5).map(n=>`<p class="app-muted app-mini">${escape(n.when)} · ${escape(n.message)}</p>`).join(''):'<p class="app-muted">No local notifications.</p>'}</section>${link('orders.html','View order history')}</div></div>${notice()}`;
   $('account-sign-out').onclick=signOut;
   $('profile-form').onsubmit=async e=>{
     e.preventDefault();
@@ -209,27 +210,28 @@ function account(){if(userGuard('account.html'))return;root.innerHTML=`<nav clas
     }
     s.addresses.splice(index,1);save();render()
   });
-  $('personalization').onchange=async e=>{
-    const checked=e.target.checked;s.personalization=checked;s.consent=checked;
+  const updateRecommendationPreference=async(field,checked)=>{
+    const previous={consent:s.consent,personalization:s.personalization};s[field]=checked;
     if(api()){
       try{
-        await apiRequest('/users/me',{method:'PATCH',body:{personalization:checked,consent:checked}});
-        await api().hydrate();syncFromAPI();toast('Preference saved');
-      }catch(err){toast(err.message||'Preference could not be saved')}
+        await apiRequest('/users/me',{method:'PATCH',body:{[field]:checked}});
+        await api().hydrate();syncFromAPI();render();toast('Preference saved');
+      }catch(err){s.consent=previous.consent;s.personalization=previous.personalization;render();toast(err.message||'Preference could not be saved')}
       return;
     }
-    save();toast('Preference saved locally')
+    save();toast('Preference saved locally');
   };
+  $('consent').onchange=e=>updateRecommendationPreference('consent',e.target.checked);
+  $('personalization').onchange=e=>updateRecommendationPreference('personalization',e.target.checked);
   $('clear-preferences').onclick=async()=>{
     if(api()){
       try{
-        localStorage.setItem('fabrix-favorites','[]');
-        await apiRequest('/users/me',{method:'PATCH',body:{personalization:false,consent:false}});
-        await api().hydrate();syncFromAPI();render();toast('Favorites and personalization cleared');
-      }catch(err){toast(err.message||'Preferences could not be cleared')}
+        await apiRequest('/users/me/recommendation-data',{method:'DELETE'});
+        await api().hydrate();syncFromAPI();render();toast('Recommendation history cleared');
+      }catch(err){toast(err.message||'Recommendation history could not be cleared')}
       return;
     }
-    localStorage.removeItem('fabrix-favorites');s.personalization=false;s.consent=false;save();render();toast('Favorites and personalization settings cleared locally')
+    localStorage.removeItem('fabrix-favorites');s.personalization=false;s.consent=false;save();render();toast('Recommendation settings cleared locally')
   };
 }
 function orders(){if(userGuard('orders.html'))return;let data=s.orders.filter(x=>x.owner===s.user.email);root.innerHTML=`<nav class="app-nav"><a href="account.html">My account</a><a href="orders.html" aria-current="page">Order history</a><a href="favorites.html">Saved pieces</a></nav>${data.length?`<div class="app-stack">${data.map(o=>`<article class="app-panel"><div class="app-row"><div><div class="app-eyebrow">${escape(o.created)}</div><h3>${escape(o.id)}</h3><p class="app-muted">${o.children.length} maker(s) · ${money(o.total)} · Sandbox simulation</p></div>${link('order.html?id='+encodeURIComponent(o.id),'Track order')}</div>${o.children.map(c=>`<p class="app-row"><strong>${escape(c.maker)}</strong>${status(c.status)}</p>`).join('')}</article>`).join('')}</div>`:empty('No orders yet','Your local checkout previews will appear here.','products.html','Discover products')}${notice()}`}
@@ -408,10 +410,15 @@ async function recommendations(){
      const shown=data.items.map(r=>({id:r.id,name:r.name,maker:r.artisan,price:r.price,category:r.category,reason:r.reason}));
      root.innerHTML=`<div class="app-banner">${personalized?'Personalized discoveries use permitted shopping signals from the local API and respect eligibility filters.':'General discovery from the API: no personalization signals are used.'}</div><div class="app-row app-section"><h2>${personalized?'For your collection':'Discover handmade pieces'}</h2><a class="app-btn outline" href="account.html">Privacy settings</a></div><div class="app-cols">${shown.map(p=>`<article class="app-product"><a href="product.html?id=${p.id}"><div class="app-card-visual"></div></a><div><span class="app-eyebrow">${escape(p.category)}</span><h3>${escape(p.name)}</h3><small>${escape(p.maker)}</small></div><div class="app-row"><strong>${money(p.price)}</strong><span class="app-chip">${escape(p.reason)}</span></div>${link('product.html?id='+p.id,'View piece')}</article>`).join('')}</div>${notice()}`;
      return;
-   }catch{/* Fall back to local discovery below. */}
+    }catch(error){
+      console.warn('[FABRIX recommendation] API request failed; using local fallback',{
+        status:error?.status??null,
+      });
+      // Fall back to the browser demo below without interrupting shopping.
+    }
  }
  let ids=fav();let favorites=products.filter(x=>ids.includes(x.id));let ranked=[...products].sort((a,b)=>{if(!personalized)return a.id-b.id;return (favorites.some(x=>x.category===b.category)?1:0)-(favorites.some(x=>x.category===a.category)?1:0)||a.id-b.id});let shown=ranked.slice(0,9);
- root.innerHTML=`<div class="app-banner">${personalized?'Shopping signals demonstration: prioritizing categories from locally saved products.':'General discovery: diverse catalog selection without personalization.'} <strong>This is not an ML model.</strong></div><div class="app-row app-section"><h2>${personalized?'For your collection':'Discover handmade pieces'}</h2><a class="app-btn outline" href="account.html">Privacy settings</a></div><div class="app-cols">${shown.map(p=>`<article class="app-product"><a href="product.html?id=${p.id}"><div class="app-card-visual"></div></a><div><span class="app-eyebrow">${escape(p.category)}</span><h3>${escape(p.name)}</h3><small>${escape(p.maker)}</small></div><div class="app-row"><strong>${money(p.price)}</strong><span class="app-chip">${personalized&&favorites.some(f=>f.category===p.category)?'Similar saved category':'General pick'}</span></div>${link('product.html?id='+p.id,'View piece')}</article>`).join('')}</div>${notice()}`
+ root.innerHTML=`<div class="app-banner">${personalized?'Frontend fallback: prioritizing categories from locally saved products because backend recommendations were unavailable.':'Frontend fallback: general catalog discovery because backend recommendations were unavailable.'} <strong>This is not an ML model.</strong></div><div class="app-row app-section"><h2>${personalized?'For your collection':'Discover handmade pieces'}</h2><a class="app-btn outline" href="account.html">Privacy settings</a></div><div class="app-cols">${shown.map(p=>`<article class="app-product"><a href="product.html?id=${p.id}"><div class="app-card-visual"></div></a><div><span class="app-eyebrow">${escape(p.category)}</span><h3>${escape(p.name)}</h3><small>${escape(p.maker)}</small></div><div class="app-row"><strong>${money(p.price)}</strong><span class="app-chip">${personalized&&favorites.some(f=>f.category===p.category)?'Similar saved category':'General pick'}</span></div>${link('product.html?id='+p.id,'View piece')}</article>`).join('')}</div>${notice()}`
 }
 function help(){root.innerHTML=`<div class="app-grid"><div class="app-stack"><section class="app-panel"><h2>How does FABRIX work?</h2><p class="app-muted">FABRIX is a marketplace for physical handmade products from independent artisan studios. Customers discover work, save favorites, check out through one unified cart, and track each seller’s fulfillment independently.</p></section><section class="app-panel"><h2>Payments & shipping</h2><p class="app-muted">The local API computes per-seller shipping, verifies stock atomically, records sandbox payments and uses 15-minute inventory reservations. No external payment provider is contacted.</p></section><section class="app-panel"><h2>Reviews & recommendations</h2><p class="app-muted">Verified reviews are limited to eligible delivered order items. The local FastAPI service serves consent-aware recommendations with eligibility and dismissal filtering.</p></section></div><aside class="app-panel"><h2>Quick links</h2><div class="app-stack">${link('products.html','Shop products')}${link('account.html','My account',true)}${link('orders.html','Order history',true)}${link('seller.html','Artisan workspace',true)}${link('admin.html','Admin preview',true)}</div><p class="app-footnote">Coupons, custom commissions and full returns-management workflows are outside V1.</p></aside></div>`}
 function render(){({checkout,confirmation,auth,account,orders,order,seller,admin,recommendations,help}[page]||help)();initHeader()}

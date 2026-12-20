@@ -37,10 +37,10 @@ scorer. It is not a completed advanced Recommendation System.
 | Recommendation data models | `backend/models.py`, `backend/db.py` | Event and snapshot tables, unique event IDs, provenance columns, migrations | Implemented | Immutable source manifest, export artifact, model/code version hash |
 | Event collection | `backend/routers/recommendations.py`, `js/api-bridge.js`, `js/product.js` | Eight client event types with alias normalization, validation, dedup, consent gate | Implemented, partially instrumented | Frontend remove/impression/click/dismiss events, context fields, timestamp hygiene |
 | Purchase-event generation | `backend/routers/orders.py` | Checkout writes server-only `PURCHASE` events with deterministic IDs in the same transaction | Implemented | Optional richer context; audit correctness for purchase events |
-| Consent and privacy | `backend/routers/users.py`, `backend/routers/auth.py`, `backend/services.py` | `consent` gate for event recording/serving, opt-out update, user-data deletion, retention cleanup, snapshot exclusion | Implemented; `personalization` not enforced server-side | Enforce `personalization` if required, role-separated signals, deeper privacy tests |
+| Consent and privacy | `backend/routers/users.py`, `backend/routers/auth.py`, `backend/services.py`, `backend/routers/recommendations.py` | Both `consent` and `personalization` gate event recording and serving, opt-out update, user-data deletion, retention cleanup, snapshot exclusion | Implemented | Role-separated signals, deeper privacy tests |
 | Dataset snapshots | `backend/services.py`, `backend/models.py` | Basic snapshot with watermark, static criteria, counts, exclusion reasons, audit row | Implemented minimum | Snapshot read/list, frozen event manifest, train/validation/test export, real retention exclusion |
 | Product eligibility | `backend/services.py` and its callers | Shared published/stock/owner/active/approved-store predicate | Implemented | Normalized product taxonomy and richer availability semantics, if needed |
-| Baseline scoring logic | `backend/routers/recommendations.py` | Category, material, style, artisan, featured, rating; sorted by score then ID | Implemented baseline | Offline evaluation, candidate generation strategy, cold start, ranking improvements |
+| Baseline scoring logic | `backend/routers/recommendations.py` | Content source uses category, material, style, color, tags; event signals use category, material, style, artisan; featured/rating bonuses; sorted by score then ID | Implemented baseline | Offline evaluation, candidate generation strategy, cold start, ranking improvements |
 | Frontend integration | `js/api-bridge.js`, `js/app.js`, `js/product.js`, `recommendations.html` | Recommendations fetched unconditionally; product-view/favorite-add/cart-add reported | Partial | Impression/click/dismiss and remove-event instrumentation, request correlation |
 
 The data foundation is ready. The advanced Recommendation System is approved
@@ -61,8 +61,9 @@ as new work, but this task does not implement it.
 4. Checkout in `backend/routers/orders.py` creates trusted `PURCHASE` events
    after order records are built, in the same transaction as the order and
    payment records. Clients cannot submit purchase events.
-5. `GET /api/v1/recommendations` reads the last 500 events only for a consenting
-   authenticated user. Anonymous or non-consenting users get general discovery.
+5. `GET /api/v1/recommendations` reads the last 500 events only for an
+   authenticated user with both consent and personalization enabled. Anonymous
+   or disabled users get general discovery.
    `DISMISS` events exclude products.
 6. Remaining eligible candidates are scored with the baseline similarity rules
    and returned with a score and human-readable reason.

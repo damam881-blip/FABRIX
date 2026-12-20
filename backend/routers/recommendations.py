@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import CurrentUser, DbSession, OptionalUser, require_admin
-from ..models import Product, RecommendationEvent, RecommendationDatasetSnapshot
+from ..models import Product, RecommendationEvent, RecommendationDatasetSnapshot, Store, User
 from ..schemas import Message, RecommendationEventIn, RecommendationList, RecommendationOut, RecommendationSnapshotOut
 from ..services import audit, create_recommendation_snapshot, product_is_eligible, purge_recommendation_events
 from ..utils import utcnow
@@ -28,8 +28,8 @@ EVENT_WEIGHTS = {
 
 @router.post("/events", response_model=Message, status_code=status.HTTP_201_CREATED)
 def record_event(payload: RecommendationEventIn, user: OptionalUser, db: DbSession) -> Message:
-    if user and not user.consent:
-        return Message(message="Event not recorded because personalization consent is disabled")
+    if user and not (user.consent and user.personalization):
+        return Message(message="Event not recorded because personalization is disabled")
     if not user and payload.event_type not in {
         "PRODUCT_VIEW",
         "RECOMMENDATION_IMPRESSION",
@@ -74,7 +74,7 @@ def record_event(payload: RecommendationEventIn, user: OptionalUser, db: DbSessi
             recommendation_request_id=payload.recommendation_request_id,
             model_version=payload.model_version,
             position=payload.position,
-            consent_snapshot=bool(user and user.consent),
+            consent_snapshot=bool(user and user.consent and user.personalization),
         )
     )
     try:
@@ -107,18 +107,25 @@ def recommend(
     limit = min(max(limit, 1), 24)
     candidates = list(
         db.scalars(
-            select(Product).where(
+            select(Product)
+            .join(User, Product.artisan_id == User.id)
+            .join(Store, Store.user_id == User.id)
+            .where(
                 Product.status == "Published",
                 Product.stock > Product.reserved_stock,
+                User.is_active.is_(True),
+                User.can_sell.is_(True),
+                Store.state == "Approved",
             )
         ).all()
     )
+    content_source = db.get(Product, product_id) if product_id else None
     if product_id:
         candidates = [p for p in candidates if p.id != product_id]
 
     dismissed: set[int] = set()
     signals: list[tuple[Product, float]] = []
-    if user and user.consent:
+    if user and user.consent and user.personalization:
         events = db.scalars(
             select(RecommendationEvent).where(
                 RecommendationEvent.user_id == user.id
@@ -139,13 +146,37 @@ def recommend(
             if event.event_type == "DISMISS":
                 dismissed.add(product.id)
                 continue
+            if event.event_type in {
+                "FAVORITE_REMOVE",
+                "CART_REMOVE",
+                "RECOMMENDATION_IMPRESSION",
+            }:
+                # These events describe removal or exposure, not positive
+                # product preference, so they must not become interest signals.
+                continue
             signals.append((product, event.weight))
 
-    candidates = [p for p in candidates if p.id not in dismissed and product_is_eligible(db, p)]
+    candidates = [p for p in candidates if p.id not in dismissed]
     scored: list[tuple[Product, float, str]] = []
     for candidate in candidates:
         score = 0.0
         reasons: list[str] = []
+        if content_source:
+            content_match = 0.0
+            if content_source.category == candidate.category:
+                content_match += 3.0
+                reasons.append("Similar category")
+            if content_source.material and content_source.material == candidate.material:
+                content_match += 2.0
+            if content_source.style and content_source.style == candidate.style:
+                content_match += 1.0
+            if content_source.color and content_source.color == candidate.color:
+                content_match += 1.0
+            source_tags = set(content_source.tags or [])
+            candidate_tags = set(candidate.tags or [])
+            if source_tags and candidate_tags:
+                content_match += min(len(source_tags.intersection(candidate_tags)), 2) * 0.5
+            score += content_match
         for source, weight in signals:
             match = 0.0
             if source.category == candidate.category:

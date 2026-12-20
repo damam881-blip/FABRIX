@@ -66,8 +66,10 @@ class RegisterRequest(BaseModel):
     role: Role = "customer"
     studio_name: str | None = Field(default=None, max_length=160)
     studio_story: str | None = Field(default=None, max_length=4000)
-    consent: bool = True
-    personalization: bool = True
+    # Both controls are explicit opt-ins. The frontend must send True only
+    # after the user has actively enabled the corresponding setting.
+    consent: bool = False
+    personalization: bool = False
 
     @field_validator("studio_name", "studio_story")
     @classmethod

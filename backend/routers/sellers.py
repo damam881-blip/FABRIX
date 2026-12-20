@@ -6,10 +6,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..db import get_db
-from ..deps import CurrentUser, DbSession, require_admin
+from ..deps import CurrentUser, DbSession, require_admin, require_artisan_workspace
 from ..models import Product, SellerOrder, Store, User
 from ..schemas import (
     AdminStats,
+    AdminUserOut,
     AuditLogList,
     AuditLogOut,
     Message,
@@ -18,6 +19,7 @@ from ..schemas import (
     StoreDecisionIn,
     StoreIn,
     StoreOut,
+    UserOut,
     UploadCleanupItem,
     UploadCleanupReport,
 )
@@ -39,11 +41,17 @@ VALID_TRANSITIONS = {
 
 
 def _store_out(row: Store) -> StoreOut:
-    return StoreOut.model_validate(row)
+    result = StoreOut.model_validate(row)
+    if row.owner:
+        result.owner_name = row.owner.full_name
+        result.owner_email = row.owner.email
+    return result
 
 
 @router.get("/store", response_model=StoreOut)
-def get_my_store(user: CurrentUser, db: DbSession) -> StoreOut:
+def get_my_store(
+    user: CurrentUser, db: DbSession, _=Depends(require_artisan_workspace)
+) -> StoreOut:
     store = db.scalar(select(Store).where(Store.user_id == user.id))
     if not store:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Studio not found")
@@ -51,7 +59,11 @@ def get_my_store(user: CurrentUser, db: DbSession) -> StoreOut:
 
 
 @router.post("/store", response_model=StoreOut, status_code=status.HTTP_201_CREATED)
-def create_store(payload: StoreIn, user: CurrentUser, db: DbSession) -> StoreOut:
+def create_store(
+    payload: StoreIn,
+    user: CurrentUser,
+    db: DbSession,
+) -> StoreOut:
     existing = db.scalar(select(Store).where(Store.user_id == user.id))
     if existing:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Studio already exists")
@@ -66,7 +78,12 @@ def create_store(payload: StoreIn, user: CurrentUser, db: DbSession) -> StoreOut
 
 
 @router.patch("/store", response_model=StoreOut)
-def update_store(payload: StoreIn, user: CurrentUser, db: DbSession) -> StoreOut:
+def update_store(
+    payload: StoreIn,
+    user: CurrentUser,
+    db: DbSession,
+    _=Depends(require_artisan_workspace),
+) -> StoreOut:
     store = db.scalar(select(Store).where(Store.user_id == user.id))
     if not store:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Studio not found")
@@ -78,7 +95,9 @@ def update_store(payload: StoreIn, user: CurrentUser, db: DbSession) -> StoreOut
 
 
 @router.post("/store/submit", response_model=StoreOut)
-def submit_store(user: CurrentUser, db: DbSession) -> StoreOut:
+def submit_store(
+    user: CurrentUser, db: DbSession, _=Depends(require_artisan_workspace)
+) -> StoreOut:
     store = db.scalar(select(Store).where(Store.user_id == user.id))
     if not store:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Studio not found")
@@ -95,10 +114,49 @@ def submit_store(user: CurrentUser, db: DbSession) -> StoreOut:
 
 
 @admin_router.get("/stores", response_model=list[StoreOut])
-def list_stores(db: DbSession, limit: int = 100, _: User = Depends(require_admin)) -> list[StoreOut]:
+def list_stores(
+    db: DbSession,
+    limit: int = 100,
+    q: str | None = None,
+    state: str | None = None,
+    _: User = Depends(require_admin),
+) -> list[StoreOut]:
     limit = min(max(limit, 1), 500)
-    rows = db.scalars(select(Store).order_by(Store.created_at.desc()).limit(limit)).all()
+    query = select(Store).join(User, User.id == Store.user_id)
+    if q:
+        needle = f"%{q}%"
+        query = query.where(
+            (Store.name.ilike(needle))
+            | (User.full_name.ilike(needle))
+            | (User.email.ilike(needle))
+        )
+    if state:
+        query = query.where(Store.state == state)
+    rows = db.scalars(query.order_by(Store.created_at.desc()).limit(limit)).all()
     return [_store_out(row) for row in rows]
+
+
+@admin_router.get("/users", response_model=list[AdminUserOut])
+def list_users(
+    db: DbSession,
+    limit: int = 100,
+    q: str | None = None,
+    role: str | None = None,
+    _: User = Depends(require_admin),
+) -> list[UserOut]:
+    limit = min(max(limit, 1), 500)
+    query = select(User)
+    if q:
+        needle = f"%{q}%"
+        query = query.where(
+            (User.full_name.ilike(needle))
+            | (User.email.ilike(needle))
+            | (User.studio_name.ilike(needle))
+        )
+    if role:
+        query = query.where(User.role == role)
+    rows = db.scalars(query.order_by(User.created_at.desc()).limit(limit)).all()
+    return [AdminUserOut.model_validate(row) for row in rows]
 
 
 @admin_router.patch("/stores/{store_id}", response_model=StoreOut)
@@ -168,9 +226,29 @@ def admin_stats(db: DbSession, _: User = Depends(require_admin)) -> AdminStats:
 
 
 @admin_router.get("/products", response_model=list[ProductOut])
-def admin_products(db: DbSession, limit: int = 100, _: User = Depends(require_admin)) -> list[ProductOut]:
+def admin_products(
+    db: DbSession,
+    limit: int = 100,
+    q: str | None = None,
+    status_value: str | None = None,
+    artisan: str | None = None,
+    category: str | None = None,
+    _: User = Depends(require_admin),
+) -> list[ProductOut]:
     limit = min(max(limit, 1), 500)
-    rows = db.scalars(select(Product).order_by(Product.created_at.desc()).limit(limit)).all()
+    query = select(Product)
+    if q:
+        query = query.where(Product.name.ilike(f"%{q}%"))
+    if status_value:
+        query = query.where(Product.status == status_value)
+    if artisan:
+        query = query.where(
+            (Product.artisan.ilike(f"%{artisan}%"))
+            | (Product.studio.ilike(f"%{artisan}%"))
+        )
+    if category:
+        query = query.where(Product.category == category)
+    rows = db.scalars(query.order_by(Product.created_at.desc()).limit(limit)).all()
     return [ProductOut.model_validate(row) for row in rows]
 
 

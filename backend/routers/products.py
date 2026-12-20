@@ -11,7 +11,13 @@ from sqlalchemy.orm import Session
 
 from ..config import ROOT
 from ..db import get_db
-from ..deps import CurrentUser, DbSession, has_active_store, require_seller
+from ..deps import (
+    CurrentUser,
+    DbSession,
+    has_active_store,
+    require_artisan_workspace,
+    require_seller,
+)
 from ..models import Product, Store, UploadAsset, User
 from ..schemas import Message, ProductCreate, ProductList, ProductOut, ProductUpdate
 from ..services import (
@@ -25,7 +31,7 @@ from ..utils import money_to_cents, slugify
 
 router = APIRouter(prefix="/products", tags=["products"])
 
-CURATED_ORDER = [5, 6, 1, 2, 3, 4, 7, 8, 9, 10, 11, 12]
+CURATED_ORDER = [5, 6, 1, 2, 3, 4, 7, 8, 9, 10, 11, 12, *range(13, 47)]
 UPLOAD_DIR = ROOT / "assets" / "uploads" / "products"
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 ALLOWED_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
@@ -65,7 +71,7 @@ def _get_product(db: DbSession, identifier: str | int) -> Product:
 
 def _can_manage(user, product: Product) -> bool:
     return user.role == "admin" or (
-        has_active_store(user) and product.artisan_id == user.id
+        user.role == "artisan" and product.artisan_id == user.id
     )
 
 
@@ -206,7 +212,9 @@ def featured_products(db: DbSession, limit: int = 8) -> list[ProductOut]:
 
 
 @router.get("/mine", response_model=list[ProductOut])
-def my_listings(user: CurrentUser, db: DbSession, _=Depends(require_seller)) -> list[ProductOut]:
+def my_listings(
+    user: CurrentUser, db: DbSession, _=Depends(require_artisan_workspace)
+) -> list[ProductOut]:
     rows = db.scalars(
         select(Product).where(Product.artisan_id == user.id).order_by(Product.created_at.desc())
     ).all()
@@ -225,7 +233,7 @@ def get_product(identifier: str, db: DbSession) -> ProductOut:
     "",
     response_model=ProductOut,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(require_seller)],
+    dependencies=[Depends(require_artisan_workspace)],
 )
 def create_product(payload: ProductCreate, user: CurrentUser, db: DbSession) -> ProductOut:
     raw = payload.model_dump(exclude={"slug"})
@@ -307,6 +315,11 @@ def update_product(product_id: int, payload: ProductUpdate, user: CurrentUser, d
         if field not in allowed:
             continue
         setattr(product, field, value)
+    if product.stock < product.reserved_stock:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Stock cannot be lower than reserved stock ({product.reserved_stock})",
+        )
     if "price" in payload.model_dump(exclude_unset=True):
         product.price_cents = money_to_cents(product.price)
     if "compare_at_price" in payload.model_dump(exclude_unset=True):

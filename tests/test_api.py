@@ -54,9 +54,10 @@ def test_health_frontend_pages_and_catalog(client: TestClient):
         response = client.get(path)
         assert response.status_code == 200, (path, response.text[:200])
         assert "<html" in response.text.lower()
-    products = client.get("/api/v1/products").json()
-    assert products["total"] == 12
+    products = client.get("/api/v1/products", params={"page_size": 100}).json()
+    assert products["total"] == 46
     assert [p["id"] for p in products["items"][:3]] == [5, 6, 1]
+    assert sorted(p["id"] for p in products["items"]) == list(range(1, 47))
 
 
 def test_catalog_filters_are_bounded_and_database_backed(client: TestClient):
@@ -104,6 +105,7 @@ def test_content_recommendations_exclude_source_and_are_ordered(client: TestClie
     assert all(isinstance(item["image"], str) and item["image"].startswith("/assets/") for item in items)
     product_seven = next(item for item in items if item["id"] == 7)
     assert product_seven["score"] == 6.598
+    assert product_seven["reason"] == "Similar to this product"
 
 
 def test_seed_accounts_login(client: TestClient):
@@ -419,7 +421,9 @@ def test_suspended_store_products_are_not_purchasable(client: TestClient):
         item["id"] != 3
         for item in client.get("/api/v1/recommendations", headers=auth(buyer)).json()["items"]
     )
-    assert client.get("/api/v1/products/mine", headers=auth(token_for(client, "artisan@example.com", "Demo12345"))).status_code == 403
+    # Artisan workspaces remain readable while a store is suspended; restricted
+    # operations such as fulfillment remain server-blocked.
+    assert client.get("/api/v1/products/mine", headers=auth(token_for(client, "artisan@example.com", "Demo12345"))).status_code == 200
     assert client.get("/api/v1/orders/seller/orders", headers=auth(token_for(client, "artisan@example.com", "Demo12345"))).status_code == 403
     restored = client.patch(
         f"/api/v1/admin/stores/{north_loop['id']}",
@@ -919,3 +923,358 @@ def test_legacy_float_compatibility_field_is_not_financial_authority():
     product.price = original_price
     db.commit()
     db.close()
+
+def test_product_and_recommendation_api_expose_cloudinary_fields(client: TestClient):
+    from backend.db import SessionLocal
+    from backend.models import Product
+
+    db = SessionLocal()
+    product = db.get(Product, 7)
+    original = (product.cloudinary_url, product.cloudinary_public_id)
+    test_url = "https://res.cloudinary.com/example/image/upload/fabrix/products/product-007-test.jpg"
+    test_public_id = "fabrix/products/product-007-test"
+    try:
+        product.cloudinary_url = test_url
+        product.cloudinary_public_id = test_public_id
+        db.commit()
+
+        detail = client.get("/api/v1/products/7")
+        assert detail.status_code == 200
+        payload = detail.json()
+        assert payload["cloudinary_url"] == test_url
+        assert payload["cloudinary_public_id"] == test_public_id
+        assert payload["image"].startswith("/assets/")
+        assert payload["images"] == [payload["image"]]
+
+        listing = client.get("/api/v1/products", params={"page_size": 100}).json()
+        listed = next(item for item in listing["items"] if item["id"] == 7)
+        assert listed["cloudinary_url"] == test_url
+        assert listed["cloudinary_public_id"] == test_public_id
+
+        recommendations = client.get(
+            "/api/v1/recommendations", params={"product_id": 5, "limit": 9}
+        )
+        assert recommendations.status_code == 200
+        rec_seven = next(
+            item for item in recommendations.json()["items"] if item["id"] == 7
+        )
+        assert rec_seven["cloudinary_url"] == test_url
+        assert rec_seven["cloudinary_public_id"] == test_public_id
+        assert rec_seven["image"].startswith("/assets/")
+        assert rec_seven["score"] == 6.598
+    finally:
+        product = db.get(Product, 7)
+        product.cloudinary_url, product.cloudinary_public_id = original
+        db.commit()
+        db.close()
+
+
+def test_admin_workspace_collections_are_authorized_and_complete(client: TestClient):
+    admin = token_for(client, "admin@example.com", "Admin12345")
+    buyer = token_for(client, "buyer@example.com", "Demo12345")
+    artisan = token_for(client, "artisan@example.com", "Demo12345")
+
+    stores = client.get("/api/v1/admin/stores", headers=auth(admin))
+    assert stores.status_code == 200
+    assert len(stores.json()) >= 6
+    assert client.get("/api/v1/admin/stores", headers=auth(buyer)).status_code == 403
+    assert client.get("/api/v1/admin/stores", headers=auth(artisan)).status_code == 403
+
+    users = client.get("/api/v1/admin/users", headers=auth(admin))
+    assert users.status_code == 200
+    assert users.json()
+    assert all("password_hash" not in row for row in users.json())
+
+    products = client.get(
+        "/api/v1/admin/products",
+        headers=auth(admin),
+        params={"status_value": "Published"},
+    )
+    assert products.status_code == 200
+    assert all(row["status"] == "Published" for row in products.json())
+
+    orders = client.get("/api/v1/orders/admin/orders", headers=auth(admin))
+    assert orders.status_code == 200
+    assert client.get("/api/v1/orders/admin/orders", headers=auth(buyer)).status_code == 403
+    audit = client.get("/api/v1/admin/audit", headers=auth(admin))
+    assert audit.status_code == 200
+
+
+def test_artisan_workspace_is_available_before_approval_but_operations_remain_scoped(
+    client: TestClient,
+):
+    token = _register_recommendation_user(
+        client, "workspace-draft-artisan@example.com"
+    )
+    # Registration creates a customer; seller onboarding is the operation that
+    # promotes the account to an artisan and creates its Draft store.
+    created = client.post(
+        "/api/v1/seller/store",
+        headers=auth(token),
+        json={
+            "name": "Draft Workspace Studio",
+            "story": "A small studio preparing handmade work.",
+            "craft": "Ceramics",
+        },
+    )
+    assert created.status_code == 201, created.text
+
+    profile = client.get("/api/v1/seller/store", headers=auth(token))
+    assert profile.status_code == 200
+    assert profile.json()["state"] == "Draft"
+    listings = client.get("/api/v1/products/mine", headers=auth(token))
+    assert listings.status_code == 200
+
+    draft = client.post(
+        "/api/v1/products",
+        headers=auth(token),
+        json={
+            "name": "Draft workspace bowl",
+            "description": "A draft prepared before approval.",
+            "category": "Ceramics",
+            "material": "Clay",
+            "price": 38,
+            "stock": 4,
+            "status": "Draft",
+        },
+    )
+    assert draft.status_code == 201, draft.text
+    product_id = draft.json()["id"]
+    published = client.patch(
+        f"/api/v1/products/{product_id}",
+        headers=auth(token),
+        json={"status": "Published"},
+    )
+    assert published.status_code == 403
+    seller_orders = client.get("/api/v1/orders/seller/orders", headers=auth(token))
+    assert seller_orders.status_code == 403
+
+
+def test_seller_review_visibility_is_scoped_and_read_only(client: TestClient):
+    artisan = token_for(client, "artisan@example.com", "Demo12345")
+    buyer = token_for(client, "buyer@example.com", "Demo12345")
+    response = client.get("/api/v1/reviews/seller", headers=auth(artisan))
+    assert response.status_code == 200
+    assert client.get("/api/v1/reviews/seller", headers=auth(buyer)).status_code == 403
+    assert client.delete("/api/v1/reviews/1", headers=auth(artisan)).status_code in {404, 405}
+
+
+def _recommendation_items_after_events(
+    client: TestClient,
+    email: str,
+    events: list[dict],
+) -> list[dict]:
+    token = _register_recommendation_user(client, email)
+    for event in events:
+        payload = {
+            "event_id": event["event_id"],
+            "product_id": event["product_id"],
+            "event_type": event["event_type"],
+        }
+        if "weight" in event:
+            payload["weight"] = event["weight"]
+        if "occurred_at" in event:
+            payload["occurred_at"] = event["occurred_at"]
+        response = client.post(
+            "/api/v1/recommendations/events",
+            headers=auth(token),
+            json=payload,
+        )
+        assert response.status_code == 201, (event["event_id"], response.text)
+    response = client.get(
+        "/api/v1/recommendations", params={"limit": 24}, headers=auth(token)
+    )
+    assert response.status_code == 200
+    return response.json()["items"]
+
+
+@pytest.mark.parametrize(
+    ("event_type", "expected_reason", "expected_score"),
+    [
+        ("PRODUCT_VIEW", "Based on products you viewed", 4.098),
+        ("FAVORITE_ADD", "Based on products you saved", 24.098),
+        ("CART_ADD", "Based on products in your cart", 16.098),
+        ("RECOMMENDATION_CLICK", "Based on recommendations you opened", 8.098),
+    ],
+)
+def test_recommendation_reason_matches_contributing_event_type(
+    client: TestClient,
+    event_type: str,
+    expected_reason: str,
+    expected_score: float,
+):
+    slug = event_type.lower().replace("_", "-")
+    items = _recommendation_items_after_events(
+        client,
+        f"reason-single-{slug}@example.com",
+        [
+            {
+                "event_id": f"reason-single-{slug}",
+                "product_id": 5,
+                "event_type": event_type,
+            }
+        ],
+    )
+    item_seven = next(item for item in items if item["id"] == 7)
+    assert item_seven["reason"] == expected_reason
+    assert item_seven["score"] == expected_score
+    if event_type != "FAVORITE_ADD":
+        assert all("saved" not in item["reason"].lower() for item in items)
+
+
+def test_recommendation_reason_for_artisan_similarity_does_not_claim_following(
+    client: TestClient,
+):
+    items = _recommendation_items_after_events(
+        client,
+        "reason-artisan@example.com",
+        [
+            {
+                "event_id": "reason-artisan-view",
+                "product_id": 27,
+                "event_type": "PRODUCT_VIEW",
+            }
+        ],
+    )
+    item_four = next(item for item in items if item["id"] == 4)
+    assert item_four["reason"] == "Based on products you viewed"
+    assert item_four["score"] == 1.248
+    assert all(
+        "follow" not in item["reason"].lower()
+        and "studio" not in item["reason"].lower()
+        for item in items
+    )
+
+
+def test_recommendation_reason_uses_strongest_weighted_contribution(
+    client: TestClient,
+):
+    items = _recommendation_items_after_events(
+        client,
+        "reason-strongest@example.com",
+        [
+            {
+                "event_id": "reason-strongest-favorite",
+                "product_id": 5,
+                "event_type": "FAVORITE_ADD",
+            },
+            {
+                "event_id": "reason-strongest-view",
+                "product_id": 5,
+                "event_type": "PRODUCT_VIEW",
+            },
+        ],
+    )
+    item_seven = next(item for item in items if item["id"] == 7)
+    assert item_seven["reason"] == "Based on products you saved"
+    assert item_seven["score"] == 28.098
+
+
+def test_recommendation_reason_equal_contributions_use_most_recent_event(
+    client: TestClient,
+):
+    items = _recommendation_items_after_events(
+        client,
+        "reason-tie-view-newer@example.com",
+        [
+            {
+                "event_id": "reason-tie-view-newer-view",
+                "product_id": 5,
+                "event_type": "PRODUCT_VIEW",
+                "occurred_at": "2026-01-02T00:00:00",
+            },
+            {
+                "event_id": "reason-tie-view-newer-click",
+                "product_id": 5,
+                "event_type": "RECOMMENDATION_CLICK",
+                "weight": 0.5,
+                "occurred_at": "2026-01-01T00:00:00",
+            },
+        ],
+    )
+    item_seven = next(item for item in items if item["id"] == 7)
+    assert item_seven["reason"] == "Based on products you viewed"
+    assert item_seven["score"] == 8.098
+
+    items = _recommendation_items_after_events(
+        client,
+        "reason-tie-click-newer@example.com",
+        [
+            {
+                "event_id": "reason-tie-click-newer-click",
+                "product_id": 5,
+                "event_type": "RECOMMENDATION_CLICK",
+                "weight": 0.5,
+                "occurred_at": "2026-01-02T00:00:00",
+            },
+            {
+                "event_id": "reason-tie-click-newer-view",
+                "product_id": 5,
+                "event_type": "PRODUCT_VIEW",
+                "occurred_at": "2026-01-01T00:00:00",
+            },
+        ],
+    )
+    item_seven = next(item for item in items if item["id"] == 7)
+    assert item_seven["reason"] == "Based on recommendations you opened"
+    assert item_seven["score"] == 8.098
+
+
+def test_recommendation_reason_is_generic_without_contributing_event(
+    client: TestClient,
+):
+    guest_items = client.get("/api/v1/recommendations", params={"limit": 24}).json()[
+        "items"
+    ]
+    assert len(guest_items) == 24
+    assert all(item["reason"] == "General pick" for item in guest_items)
+
+    items = _recommendation_items_after_events(
+        client,
+        "reason-generic@example.com",
+        [
+            {
+                "event_id": "reason-generic-view",
+                "product_id": 1,
+                "event_type": "PRODUCT_VIEW",
+            }
+        ],
+    )
+    item_five = next(item for item in items if item["id"] == 5)
+    assert item_five["reason"] == "Handmade pick"
+    assert item_five["score"] == 0.248
+
+
+def test_content_recommendations_use_product_context_reason(client: TestClient):
+    response = client.get(
+        "/api/v1/recommendations", params={"product_id": 5, "limit": 24}
+    )
+    assert response.status_code == 200
+    items = response.json()["items"]
+    assert items
+    assert all(item["reason"] == "Similar to this product" for item in items)
+    item_seven = next(item for item in items if item["id"] == 7)
+    assert item_seven["reason"] == "Similar to this product"
+    assert item_seven["score"] == 6.598
+
+
+def test_frontend_recommendation_fallback_labels_are_truthful():
+    root = Path(__file__).resolve().parents[1]
+    source = (root / "js" / "app.js").read_text(encoding="utf-8")
+    start = source.index("async function recommendations()")
+    end = source.index("function help()", start)
+    fallback = source[start:end]
+    assert "Similar saved category" not in fallback
+    assert "Similar to a saved category" in fallback
+    assert "General pick" in fallback
+    assert "Frontend fallback" in fallback
+    assert "not a backend-powered personalized recommendation" in fallback
+    assert (
+        "hasLocalSavedCategories&&favorites.some(f=>f.category===p.category)"
+        "?'Similar to a saved category':'General pick'"
+    ) in fallback
+    backend_source = (
+        root / "backend" / "routers" / "recommendations.py"
+    ).read_text(encoding="utf-8")
+    assert "From a studio you follow" not in backend_source
+    assert "Similar saved category" not in backend_source

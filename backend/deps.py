@@ -98,5 +98,17 @@ def has_active_store(user: User) -> bool:
 
 require_customer = require_roles("customer", "artisan", "admin")
 require_seller = require_roles("artisan", "admin", allow_seller=True)
-require_artisan = require_seller
+
+
+def require_artisan_workspace(user: CurrentUser) -> User:
+    """Protect the artisan workspace while allowing pre-approval access."""
+    if user.role not in {"artisan", "admin"}:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="An artisan account is required",
+        )
+    return user
+
+
+require_artisan = require_artisan_workspace
 require_admin = require_roles("admin")

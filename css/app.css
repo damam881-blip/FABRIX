@@ -3,6 +3,13 @@
 @media(max-width:800px){.app-grid,.app-cols{grid-template-columns:1fr}.app-main{padding:36px 0 70px}.app-two{grid-template-columns:1fr}.app-hero{align-items:start;flex-direction:column}.app-panel{padding:18px}.app-line{grid-template-columns:52px 1fr auto}.app-thumb{height:52px;width:52px}.app-row{flex-wrap:wrap}}
 
 .app-confirm{border:0;padding:0;border-radius:18px;width:min(430px,calc(100% - 25px));box-shadow:0 22px 70px #0004;background:var(--paper)}.app-confirm::backdrop{background:#1b1a18a6}
+.app-card-media{display:block;width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#e6e0d7}
+.app-card-media:focus-visible{outline:3px solid #a18056;outline-offset:3px}
+.app-card-image{display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .35s ease}
+.app-card-media:hover .app-card-image{transform:scale(1.04)}
+.app-card-fallback{display:block;width:100%;height:100%}
+@media(max-width:800px){.app-card-media{aspect-ratio:16/10}}
+@media (prefers-reduced-motion:reduce){.app-card-image{transition:none}.app-card-media:hover .app-card-image{transform:none}}
 /* Accessible, theme-aligned confirmation overlay used by demo workflows */
 .app-confirm{border:0;padding:0;background:transparent;max-width:min(92vw,470px);width:100%;border-radius:18px;color:var(--ink);box-shadow:0 18px 70px rgba(25,26,22,.2)}
 .app-confirm::backdrop{background:rgba(23,25,22,.52);backdrop-filter:blur(3px)}
@@ -11,4 +18,27 @@
 .app-confirm .app-btn{cursor:pointer}
 .app-main button,.app-main a{transition:background-color .18s,border-color .18s,transform .18s}
 .app-main :focus-visible{outline:2px solid #56705b;outline-offset:3px}
+.workspace-banner{background:#e9ede7;border:1px solid #d1d9ce;border-radius:14px;padding:16px;margin:18px 0;line-height:1.65;font-size:12px}
+.workspace-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:22px 0}
+.workspace-kpis .app-kpi{min-height:118px}
+.workspace-kpi small,.app-kpi small{display:block;color:var(--muted);font-size:11px;line-height:1.45}
+.workspace-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0;position:sticky;top:0;z-index:4;background:var(--paper);padding:10px 0}
+.workspace-tabs a{border:1px solid var(--line);border-radius:999px;padding:9px 13px;font-size:11px;background:#fff;text-decoration:none}
+.workspace-tabs a:hover{background:var(--ink);color:#fff}
+.workspace-grid{display:grid;gap:18px}
+.workspace-heading{display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap;margin-bottom:16px}
+.workspace-heading h2{margin-bottom:5px}
+.workspace-heading .app-actions{min-width:min(100%,420px)}
+.workspace-list{display:grid;gap:10px}
+.workspace-row{display:flex;justify-content:space-between;gap:18px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line)}
+.workspace-row:last-child{border-bottom:0}
+.workspace-row>div:first-child{min-width:0}
+.workspace-row .app-actions{justify-content:flex-end}
+.workspace-product{display:flex;gap:13px;align-items:center}
+.workspace-product img{width:72px;height:72px;object-fit:cover;border-radius:10px;background:#e7e3db}
+.workspace-maintenance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.workspace-maintenance>div{border:1px solid var(--line);border-radius:12px;padding:16px}
+.workspace-output{margin-top:15px;padding:14px;background:#24251f;color:#f7f5ee;border-radius:10px;overflow:auto;max-height:280px;font-size:11px}
+@media(max-width:1050px){.workspace-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.workspace-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-row{align-items:flex-start;flex-direction:column}.workspace-row .app-actions{justify-content:flex-start}.workspace-maintenance{grid-template-columns:1fr}.workspace-tabs{position:static}.workspace-heading .app-actions{width:100%;display:grid;grid-template-columns:1fr}.workspace-heading .app-input{width:100%}}
 @media(max-width:600px){.app-confirm .app-panel{padding:22px}.app-confirm .app-actions>.app-btn{flex:1}}

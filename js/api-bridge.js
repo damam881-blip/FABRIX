@@ -3,6 +3,75 @@
    authoritative store for identity, catalog, cart, favorites and orders. When it
    is not available, every page keeps using the original localStorage demo. */
 (() => {
+  const escapeImageAttribute = (value) =>
+    String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    }[char]));
+  const imageUtils = {
+    local(product) {
+      if (!product) return "";
+      const candidates = [
+        product.image,
+        ...(Array.isArray(product.images) ? product.images : []),
+      ];
+      const local = candidates.find(
+        (value) =>
+          typeof value === "string" &&
+          value.trim() &&
+          !/^https?:\/\//i.test(value.trim())
+      );
+      return local ? local.trim() : "";
+    },
+    preferred(product) {
+      const cloudinary =
+        product && typeof product.cloudinary_url === "string"
+          ? product.cloudinary_url.trim()
+          : "";
+      if (/^https:\/\//i.test(cloudinary)) return cloudinary;
+      return imageUtils.local(product);
+    },
+    html(product, alt, className, options = {}) {
+      const preferred = imageUtils.preferred(product);
+      const fallback = imageUtils.local(product);
+      if (!preferred) return "";
+      const width = Number(options.width) || 600;
+      const height = Number(options.height) || 450;
+      const loading = options.loading === "eager" ? "eager" : "lazy";
+      const fetchPriority = options.fetchPriority
+        ? ` fetchpriority="${escapeImageAttribute(options.fetchPriority)}"`
+        : "";
+      const classes = className
+        ? ` class="${escapeImageAttribute(className)}"`
+        : "";
+      const fallbackAttr =
+        fallback && fallback !== preferred
+          ? ` data-fallback="${escapeImageAttribute(fallback)}"`
+          : "";
+      return `<img${classes} src="${escapeImageAttribute(preferred)}"${fallbackAttr} alt="${escapeImageAttribute(alt)}" width="${width}" height="${height}" loading="${loading}" decoding="async"${fetchPriority}>`;
+    },
+  };
+  window.FabrixImages = imageUtils;
+  document.addEventListener(
+    "error",
+    (event) => {
+      const image = event.target;
+      if (!(image instanceof HTMLImageElement)) return;
+      const fallback = image.getAttribute("data-fallback");
+      if (fallback && image.dataset.fallbackApplied !== "1") {
+        image.dataset.fallbackApplied = "1";
+        image.src = fallback;
+        return;
+      }
+      image.hidden = true;
+      image.classList.add("image-fallback-failed");
+    },
+    true
+  );
+
   const TOKEN_KEY = "fabrix-api-token";
   const USER_KEY = "fabrix-api-user";
   const ENABLED_KEY = "fabrix-api-enabled";
@@ -95,6 +164,8 @@
       reviews_count: p.reviews_count,
       image: p.image || previous.image,
       images: p.images || [],
+      cloudinary_url: p.cloudinary_url || null,
+      cloudinary_public_id: p.cloudinary_public_id || null,
       featured: p.featured,
       status: p.status,
     };
@@ -183,12 +254,13 @@
       const { method = "GET", body, auth = true, full = false, headers = {} } = options;
       const url = full ? `${this.base}${path}` : `${this.base}/api/v1${path}`;
       const requestHeaders = { ...headers };
-      if (body !== undefined) requestHeaders["Content-Type"] = "application/json";
+      const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
+      if (body !== undefined && !isFormData) requestHeaders["Content-Type"] = "application/json";
       if (auth && this.token()) requestHeaders.Authorization = `Bearer ${this.token()}`;
       const response = await fetch(url, {
         method,
         headers: requestHeaders,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
       });
       const text = await response.text();
       let data = null;
@@ -293,16 +365,20 @@
         orders: this.request("/orders"),
         addresses: this.request("/users/me/addresses"),
         notifications: this.request("/users/me/notifications"),
-        store: canSell ? this.request("/seller/store") : Promise.resolve(null),
-        drafts: canSell ? this.request("/products/mine") : Promise.resolve([]),
+        store: user.role === "artisan" ? this.request("/seller/store") : Promise.resolve(null),
+        drafts: user.role === "artisan" ? this.request("/products/mine") : Promise.resolve([]),
         sellerOrders: canSell ? this.request("/orders/seller/orders") : Promise.resolve([]),
         reviews: this.request("/reviews/mine"),
+        sellerReviews: user.role === "artisan" ? this.request("/reviews/seller") : Promise.resolve([]),
       };
       if (isAdmin) {
         tasks.adminStores = this.request("/admin/stores");
+        tasks.adminUsers = this.request("/admin/users");
         tasks.adminProducts = this.request("/admin/products");
         tasks.adminSellerOrders = this.request("/admin/seller-orders");
+        tasks.adminOrders = this.request("/orders/admin/orders");
         tasks.reports = this.request("/admin/reviews/reports");
+        tasks.auditLogs = this.request("/admin/audit");
         tasks.stats = this.request("/admin/stats");
       }
       const keys = Object.keys(tasks);
@@ -320,6 +396,7 @@
       const store = value("store", null);
       const drafts = value("drafts", []);
       const reviews = value("reviews", []);
+      const sellerReviews = value("sellerReviews", []);
 
       storage.set(
         "fabrix-cart",
@@ -339,22 +416,37 @@
         state: row.state,
         notes: row.notes || "",
         craft: row.craft,
+        location: row.location || "",
+        ownerName: row.owner_name || "",
+        ownerEmail: row.owner_email || "",
+        submittedAt: row.submitted_at || null,
+        approvedAt: row.approved_at || null,
       });
       const mapDraft = (product) => ({
         id: product.id,
         name: product.name,
+        artisan: product.artisan || "",
+        studio: product.studio || "",
         description: product.description || "",
         category: product.category,
         material: product.material || "Handmade material",
         price: product.price,
         stock: product.stock,
+        reserved_stock: product.reserved_stock || 0,
         state: product.status,
+        image: product.image || "",
+        images: product.images || [],
+        cloudinary_url: product.cloudinary_url || null,
       });
       const mapReport = (report) => ({
         id: report.id,
         reviewId: report.review_id,
         reason: report.reason,
         status: report.status,
+        reviewMessage: report.review_message || "",
+        reviewRating: report.review_rating || null,
+        productName: report.product_name || "",
+        reviewerName: report.reviewer_name || "",
       });
 
       this.hydrated = {
@@ -375,6 +467,7 @@
           message: review.message,
           author: review.author,
         })),
+        sellerReviews: sellerReviews || [],
         addresses: (addresses || []).map(mapAddress),
         notifications: (notifications.items || []).map((item) => ({
           id: item.id,
@@ -397,6 +490,9 @@
           subtotal: child.subtotal,
           shipping: child.shipping,
           total: child.total,
+          orderNumber: child.order_number || "",
+          customerName: child.customer_name || "",
+          customerEmail: child.customer_email || "",
           lines: (child.items || []).map((item) => ({
             id: item.id,
             productId: item.product_id,
@@ -414,6 +510,9 @@
           subtotal: child.subtotal,
           shipping: child.shipping,
           total: child.total,
+          orderNumber: child.order_number || "",
+          customerName: child.customer_name || "",
+          customerEmail: child.customer_email || "",
           lines: (child.items || []).map((item) => ({
             id: item.id,
             productId: item.product_id,
@@ -422,6 +521,9 @@
             qty: item.quantity,
           })),
         })),
+        adminOrders: value("adminOrders", { items: [] }).items || [],
+        adminUsers: value("adminUsers", []) || [],
+        auditLogs: value("auditLogs", { items: [] }).items || [],
         stats: value("stats", null),
         personalization: Boolean(user.personalization),
         consent: Boolean(user.consent),

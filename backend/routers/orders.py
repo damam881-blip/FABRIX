@@ -68,7 +68,12 @@ def _order_out(order: Order) -> OrderOut:
 
 
 def _seller_out(row: SellerOrder) -> SellerOrderOut:
-    return SellerOrderOut.model_validate(row)
+    result = SellerOrderOut.model_validate(row)
+    if row.order:
+        result.order_number = row.order.order_number
+        result.customer_name = row.order.customer_name
+        result.customer_email = row.order.customer_email
+    return result
 
 
 def _consume_reservations(
@@ -427,6 +432,32 @@ def seller_orders(
         .limit(limit)
     ).all()
     return [_seller_out(row) for row in rows]
+
+
+@router.get("/admin/orders", response_model=OrderList, dependencies=[Depends(require_admin)])
+def admin_orders(
+    user: CurrentUser,
+    db: DbSession,
+    limit: int = 100,
+    q: str | None = None,
+    status_value: str | None = None,
+) -> OrderList:
+    """List parent orders for the admin workspace; status remains derived."""
+    limit = min(max(limit, 1), 500)
+    query = select(Order)
+    if q:
+        needle = f"%{q}%"
+        query = query.where(
+            (Order.order_number.ilike(needle))
+            | (Order.customer_name.ilike(needle))
+            | (Order.customer_email.ilike(needle))
+        )
+    rows = list(
+        db.scalars(query.order_by(Order.placed_at.desc()).limit(limit)).all()
+    )
+    if status_value:
+        rows = [row for row in rows if _derive_parent_status(row) == status_value]
+    return OrderList(items=[_order_out(row) for row in rows], total=len(rows))
 
 
 @router.get("/{reference}", response_model=OrderOut)

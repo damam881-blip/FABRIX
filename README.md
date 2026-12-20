@@ -173,6 +173,44 @@ cleanup. `tests/test_sqlite_concurrency.py` covers SQLite write behavior.
 - Configuration: `.env` (copy `.env.example`); override database URL, secret key, token lifetime, and allowed frontend origins there
 - The schema uses SQLAlchemy, so the same models can be pointed at MySQL/PostgreSQL later without rewriting the routers
 
+## Role workspaces
+
+- Admins use `http://127.0.0.1:5500/admin.html` (or `/admin.html` on the API server).
+  The workspace provides real API-backed metrics, all store applications,
+  product moderation, seller-order delivery confirmation, review reports,
+  read-only users and audit logs, plus explicit maintenance previews.
+- Artisan accounts use `http://127.0.0.1:5500/seller.html`. The workspace is
+  available while a store is Draft, Pending, Changes Requested, Approved or
+  Suspended. Store approval is enforced by the backend: only approved stores
+  can publish products, and only authorized sellers can advance seller orders
+  from Awaiting Processing to Processing to Shipped. Admin confirms delivery.
+- Buyers retain normal shopping navigation. Privileged workspace links are
+  inserted only after the server-confirmed API session has hydrated; ordinary
+  buyers never receive admin or artisan management links.
+- `/api/v1/admin/*` requires the admin role. Seller resources are scoped to the
+  authenticated seller. `/docs` exposes the local OpenAPI documentation.
+
+The workspace upgrade reused the existing schema and migration history. No
+database columns or tables were required: stores, seller applications,
+products, upload assets, orders, seller orders, payments, refunds, reviews,
+reports, notifications and audit logs already provide the required persistence.
+Before any future schema change, stop the server, make a SQLite backup, test
+against a copied database, run `PRAGMA integrity_check` and
+`PRAGMA foreign_key_check`, then apply the tested additive migration.
+
+For a safe backup:
+
+```powershell
+python -c "import sqlite3; s=sqlite3.connect('data/fabrix.db'); d=sqlite3.connect('data/fabrix.db.backup'); s.backup(d); d.close(); s.close()"
+```
+
+Restore only after stopping the app and preserving the current database:
+
+```powershell
+Copy-Item data/fabrix.db data/fabrix.db.before-restore
+Copy-Item data/fabrix.db.backup data/fabrix.db
+```
+
 To keep a fresh clone completely isolated from an existing database, set an
 absolute SQLite URL before starting the app:
 
@@ -197,7 +235,8 @@ production credentials. Do not put real secrets in `.env` and commit it; only
 
 ## Notes
 
-- The 12 seeded products follow the original curated frontend order: IDs `[5, 6, 1, 2, 3, 4, 7, 8, 9, 10, 11, 12]`.
+- The 46 seeded products follow the original curated frontend order: IDs
+  `[5, 6, 1, 2, 3, 4, 7, 8, 9, 10, 11, 12]` followed by IDs `13` through `46`.
 - Product states: `Draft`, `Published`, `Unpublished`, `Blocked`.
 - Store states: `Draft`, `Pending`, `Approved`, `Changes Requested`, `Suspended`.
 - Seller-order states: `Awaiting Processing`, `Processing`, `Shipped`, `Delivered`, `Cancelled`.

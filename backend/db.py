@@ -55,6 +55,28 @@ def init_db() -> None:
     _run_schema_migrations()
 
 
+def ensure_product_cloudinary_columns(connection) -> list[str]:
+    """Add nullable Cloudinary product columns without touching existing data.
+
+    Returns the column names that were added during this call. The operation is
+    additive and safe to run repeatedly on an existing SQLite database.
+    """
+    added: list[str] = []
+    inspector = inspect(connection)
+    if "products" not in inspector.get_table_names():
+        return added
+    columns = {column["name"] for column in inspector.get_columns("products")}
+    additions = {
+        "cloudinary_url": "VARCHAR(1000)",
+        "cloudinary_public_id": "VARCHAR(255)",
+    }
+    for name, ddl in additions.items():
+        if name not in columns:
+            connection.execute(text(f"ALTER TABLE products ADD COLUMN {name} {ddl}"))
+            added.append(name)
+    return added
+
+
 def _run_schema_migrations() -> None:
     """Apply idempotent local schema/data migrations.
 
@@ -157,6 +179,7 @@ def _run_schema_migrations() -> None:
                     "WHERE occurred_at IS NULL OR received_at IS NULL"
                 )
             )
+        ensure_product_cloudinary_columns(connection)
         integrity_triggers = {
             "trg_products_nonnegative_insert": """
                 CREATE TRIGGER IF NOT EXISTS trg_products_nonnegative_insert
@@ -279,6 +302,7 @@ def _run_schema_migrations() -> None:
             ("recommendation_event_context_v1", "Recommendation event provenance fields"),
             ("integrity_triggers_v1", "SQLite integrity triggers for legacy tables"),
             ("money_minor_units_v1", "Integer minor-unit monetary columns"),
+            ("product_cloudinary_fields_v1", "Nullable Cloudinary product image fields"),
         ]
         for version, _description in migrations:
             if version not in applied:

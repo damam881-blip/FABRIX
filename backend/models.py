@@ -168,6 +168,8 @@ class Product(Base):
     currency: Mapped[str] = mapped_column(String(8), nullable=False, default="USD")
     image: Mapped[str | None] = mapped_column(String(500))
     images: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    cloudinary_url: Mapped[str | None] = mapped_column(String(1000))
+    cloudinary_public_id: Mapped[str | None] = mapped_column(String(255))
     description: Mapped[str | None] = mapped_column(Text)
     details: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
     material: Mapped[str | None] = mapped_column(String(80), index=True)

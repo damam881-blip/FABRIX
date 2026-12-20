@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..db import get_db
-from ..deps import CurrentUser, DbSession, require_admin
+from ..deps import CurrentUser, DbSession, require_admin, require_artisan_workspace
 from ..models import Order, OrderItem, Product, Review, ReviewReport, SellerOrder, User
 from ..schemas import (
     Message,
@@ -102,6 +102,25 @@ def my_reviews(user: CurrentUser, db: DbSession, limit: int = 100) -> list[Revie
     return [ReviewOut.model_validate(row) for row in rows]
 
 
+@router.get("/seller", response_model=list[ReviewOut])
+def seller_reviews(
+    user: CurrentUser,
+    db: DbSession,
+    limit: int = 100,
+    _=Depends(require_artisan_workspace),
+) -> list[ReviewOut]:
+    """Return reviews for products owned by the authenticated artisan."""
+    limit = min(max(limit, 1), 500)
+    rows = db.scalars(
+        select(Review)
+        .join(Product, Product.id == Review.product_id)
+        .where(Product.artisan_id == user.id)
+        .order_by(Review.created_at.desc())
+        .limit(limit)
+    ).all()
+    return [ReviewOut.model_validate(row) for row in rows]
+
+
 @router.post("/{review_id}/report", response_model=ReviewReportOut, status_code=status.HTTP_201_CREATED)
 def report_review(
     review_id: int, payload: ReviewReportCreate, user: CurrentUser, db: DbSession
@@ -138,7 +157,16 @@ def list_reports(db: DbSession, _: User = Depends(require_admin)) -> ReviewRepor
             .order_by(ReviewReport.created_at.desc())
         ).all()
     )
-    return ReviewReportList(items=[ReviewReportOut.model_validate(row) for row in rows], total=len(rows))
+    items = []
+    for row in rows:
+        item = ReviewReportOut.model_validate(row)
+        if row.review:
+            item.review_message = row.review.message
+            item.review_rating = row.review.rating
+            item.product_name = row.review.product.name if row.review.product else None
+            item.reviewer_name = row.review.author
+        items.append(item)
+    return ReviewReportList(items=items, total=len(items))
 
 
 @admin_router.patch("/reports/{report_id}", response_model=ReviewReportOut)
@@ -169,4 +197,10 @@ def resolve_report(
         notify(db, review.user_id, f"Your review was reviewed: {decision}")
     db.commit()
     db.refresh(row)
-    return ReviewReportOut.model_validate(row)
+    result = ReviewReportOut.model_validate(row)
+    if row.review:
+        result.review_message = row.review.message
+        result.review_rating = row.review.rating
+        result.product_name = row.review.product.name if row.review.product else None
+        result.reviewer_name = row.review.author
+    return result

@@ -1,0 +1,422 @@
+{
+  "schema_version": 1,
+  "folder": "fabrix/products",
+  "generated_at": "2026-12-20T07:26:41Z",
+  "total": 46,
+  "items": [
+    {
+      "product_id": 1,
+      "slug": "sculpted-arch-earrings",
+      "local_path": "/assets/photos/products/product-01.jpg",
+      "sha256": "634ff20a6be7096cee4177fc8f0ed3dec0a2a5fae427bb3f731b0b4ea0186fd9",
+      "public_id": "fabrix/products/product-001-sculpted-arch-earrings",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751509/fabrix/products/product-001-sculpted-arch-earrings.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 2,
+      "slug": "ribbed-beeswax-candle",
+      "local_path": "/assets/photos/products/product-02.jpg",
+      "sha256": "5a1d42b195fa46f4e8d64744e4a245803779ad61d9bbf64940e5c72db0da1acb",
+      "public_id": "fabrix/products/product-002-ribbed-beeswax-candle",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751509/fabrix/products/product-002-ribbed-beeswax-candle.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 3,
+      "slug": "hand-knit-pebble-scarf",
+      "local_path": "/assets/photos/products/product-03.jpg",
+      "sha256": "ebcb50ccb22ec87578bf141a3bac3569396e822fd3b12a90e7f275ccfc9ce186",
+      "public_id": "fabrix/products/product-003-hand-knit-pebble-scarf",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751510/fabrix/products/product-003-hand-knit-pebble-scarf.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 4,
+      "slug": "botanical-linen-hoop",
+      "local_path": "/assets/photos/products/product-04.jpg",
+      "sha256": "8e90887147f5056f06d7eee08e3da7c0ed3b8d02f686ee7f6ee8c3ff67b7d68a",
+      "public_id": "fabrix/products/product-004-botanical-linen-hoop",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751510/fabrix/products/product-004-botanical-linen-hoop.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 5,
+      "slug": "cloudline-ceramic-vase",
+      "local_path": "/assets/photos/products/product-05.jpg",
+      "sha256": "48b76cf4abc948e598066386457372d753be05afa56757979b45185cb2229a03",
+      "public_id": "fabrix/products/product-005-cloudline-ceramic-vase",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751511/fabrix/products/product-005-cloudline-ceramic-vase.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 6,
+      "slug": "woven-ember-wall-piece",
+      "local_path": "/assets/photos/products/product-06.jpg",
+      "sha256": "2d877c540a1c0cfa70edd618b27c72fb1d399c0d3d4b06f70db2a0235c9125d5",
+      "public_id": "fabrix/products/product-006-woven-ember-wall-piece",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751512/fabrix/products/product-006-woven-ember-wall-piece.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 7,
+      "slug": "hand-thrown-cup-set",
+      "local_path": "/assets/photos/products/product-07.jpg",
+      "sha256": "ba19f711b5d1a965f1609fc0c3fe7cdd58232cbbb711d036a10916e52a241b1c",
+      "public_id": "fabrix/products/product-007-hand-thrown-cup-set",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751512/fabrix/products/product-007-hand-thrown-cup-set.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 8,
+      "slug": "hammered-silver-pendant",
+      "local_path": "/assets/photos/products/product-08.jpg",
+      "sha256": "e2c24eaa41bed78274fa704e3b7c2b2b28081a182443ccff7570533eabacec19",
+      "public_id": "fabrix/products/product-008-hammered-silver-pendant",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751513/fabrix/products/product-008-hammered-silver-pendant.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 9,
+      "slug": "loom-woven-cotton-runner",
+      "local_path": "/assets/photos/products/product-09.jpg",
+      "sha256": "883c3fcfc3965d5ec3bf7249c4ab8927db8456f5a81a141e20ee7e2d1b514b09",
+      "public_id": "fabrix/products/product-009-loom-woven-cotton-runner",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751514/fabrix/products/product-009-loom-woven-cotton-runner.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 10,
+      "slug": "carved-oak-bookend",
+      "local_path": "/assets/photos/products/product-10.jpg",
+      "sha256": "0ee6238e70430ec2d64d4f7c5619eae640c9d6252cae0681384e58a23fbf1c3d",
+      "public_id": "fabrix/products/product-010-carved-oak-bookend",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751514/fabrix/products/product-010-carved-oak-bookend.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 11,
+      "slug": "speckled-stoneware-bowl",
+      "local_path": "/assets/photos/products/product-11.jpg",
+      "sha256": "2c72a362869273463d3ca2c7925ae34ba8a1f7bc3cdd4149195f8a6a21651858",
+      "public_id": "fabrix/products/product-011-speckled-stoneware-bowl",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751515/fabrix/products/product-011-speckled-stoneware-bowl.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 12,
+      "slug": "soft-linen-table-cloth",
+      "local_path": "/assets/photos/products/product-12.jpg",
+      "sha256": "fc3df2755ee23d34e2208901344ef4ee0e608e02c0fe28cf4262702035ef5807",
+      "public_id": "fabrix/products/product-012-soft-linen-table-cloth",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751515/fabrix/products/product-012-soft-linen-table-cloth.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 13,
+      "slug": "twisted-arc-silver-earrings",
+      "local_path": "/assets/photos/products/demo-product-13.jpg",
+      "sha256": "dde3fbf73fcd5742d64c4bb6cb4d1500ffba0819f2f10a694e0e2a6bd1ca6e3e",
+      "public_id": "fabrix/products/product-013-twisted-arc-silver-earrings",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751516/fabrix/products/product-013-twisted-arc-silver-earrings.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 14,
+      "slug": "solstice-layered-necklace",
+      "local_path": "/assets/photos/products/demo-product-14.jpg",
+      "sha256": "b98101bbf92b2e0084a71cbad58778f233a7002f48a5be3a1f4ec6821170c5b0",
+      "public_id": "fabrix/products/product-014-solstice-layered-necklace",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751517/fabrix/products/product-014-solstice-layered-necklace.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 15,
+      "slug": "hammered-moon-ring",
+      "local_path": "/assets/photos/products/demo-product-15.jpg",
+      "sha256": "b05e0529c310bd136f1098180f17bb5fca81905aae65f4db1bdd40f01735a326",
+      "public_id": "fabrix/products/product-015-hammered-moon-ring",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751517/fabrix/products/product-015-hammered-moon-ring.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 16,
+      "slug": "double-arc-ear-cuff",
+      "local_path": "/assets/photos/products/demo-product-16.jpg",
+      "sha256": "b471e5efc96f2a82186b5be134e3d9b56831035f8879e87fd4f4b326132f5b3c",
+      "public_id": "fabrix/products/product-016-double-arc-ear-cuff",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751518/fabrix/products/product-016-double-arc-ear-cuff.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 17,
+      "slug": "minimal-bar-bracelet",
+      "local_path": "/assets/photos/products/demo-product-17.jpg",
+      "sha256": "40161c741075933634082fe03c48257f755cce7fe024c4d2cbaa4ebc00d54e80",
+      "public_id": "fabrix/products/product-017-minimal-bar-bracelet",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751519/fabrix/products/product-017-minimal-bar-bracelet.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 18,
+      "slug": "ripple-dome-ring",
+      "local_path": "/assets/photos/products/demo-product-18.jpg",
+      "sha256": "af220e64cfb2ac755cd64e7927456d625d3a9029f216fd8078d3e9e8db6fff38",
+      "public_id": "fabrix/products/product-018-ripple-dome-ring",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751519/fabrix/products/product-018-ripple-dome-ring.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 19,
+      "slug": "textured-petal-studs",
+      "local_path": "/assets/photos/products/demo-product-19.jpg",
+      "sha256": "56665e03fd9e87500d27c8a06700ffd7f82b2234aded41d010d8cf751ac50d47",
+      "public_id": "fabrix/products/product-019-textured-petal-studs",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751520/fabrix/products/product-019-textured-petal-studs.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 20,
+      "slug": "wildflower-linen-wall-hoop",
+      "local_path": "/assets/photos/products/demo-product-20.jpg",
+      "sha256": "0d279b8a8367324a0c3541c1397cb1a367ed2f66dee4abe8845094ce65423723",
+      "public_id": "fabrix/products/product-020-wildflower-linen-wall-hoop",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751521/fabrix/products/product-020-wildflower-linen-wall-hoop.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 21,
+      "slug": "meadow-embroidered-cushion",
+      "local_path": "/assets/photos/products/demo-product-21.jpg",
+      "sha256": "a352f8da63cdb96e8100a4166e85b449f79389b50d3e5dd2822c31fc216c2409",
+      "public_id": "fabrix/products/product-021-meadow-embroidered-cushion",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751521/fabrix/products/product-021-meadow-embroidered-cushion.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 22,
+      "slug": "embroidered-garden-napkin-set",
+      "local_path": "/assets/photos/products/demo-product-22.jpg",
+      "sha256": "392bc810be1e12bde62f195688941afe44ecdb728664a40a241bfed153f96d21",
+      "public_id": "fabrix/products/product-022-embroidered-garden-napkin-set",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751522/fabrix/products/product-022-embroidered-garden-napkin-set.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 23,
+      "slug": "floral-linen-pillow-cover",
+      "local_path": "/assets/photos/products/demo-product-23.jpg",
+      "sha256": "891717a7c07e7d89f5116386e5695a0bfd41c5d5f53cbe98847a1ee8a25ee0a9",
+      "public_id": "fabrix/products/product-023-floral-linen-pillow-cover",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751523/fabrix/products/product-023-floral-linen-pillow-cover.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 24,
+      "slug": "woven-petal-table-mat",
+      "local_path": "/assets/photos/products/demo-product-24.jpg",
+      "sha256": "7ce450cb73036a534cb55918f2ccd2481c8aea01e6945cbf96515f5f8278d4b1",
+      "public_id": "fabrix/products/product-024-woven-petal-table-mat",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751524/fabrix/products/product-024-woven-petal-table-mat.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 25,
+      "slug": "embroidered-herb-tea-towel",
+      "local_path": "/assets/photos/products/demo-product-25.jpg",
+      "sha256": "ca94035576c85dfe8098ef1c9ff80819979685e4aa7f980eeaf2aff47ea13087",
+      "public_id": "fabrix/products/product-025-embroidered-herb-tea-towel",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751524/fabrix/products/product-025-embroidered-herb-tea-towel.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 26,
+      "slug": "chunky-knit-throw",
+      "local_path": "/assets/photos/products/demo-product-26.jpg",
+      "sha256": "cc3a3541325754697658532838bd66cb6a2c0cafbfecfe60f46c502be5efc720",
+      "public_id": "fabrix/products/product-026-chunky-knit-throw",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751525/fabrix/products/product-026-chunky-knit-throw.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 27,
+      "slug": "ribbed-cotton-cushion",
+      "local_path": "/assets/photos/products/demo-product-27.jpg",
+      "sha256": "580c23a47f667f9b44950683ca7a1df65a38ddc6c20e06bc91a3ace990e65c4a",
+      "public_id": "fabrix/products/product-027-ribbed-cotton-cushion",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751525/fabrix/products/product-027-ribbed-cotton-cushion.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 28,
+      "slug": "hand-knit-market-tote",
+      "local_path": "/assets/photos/products/demo-product-28.jpg",
+      "sha256": "e1b58de0d1ff5eb5c11ee92e5c691bee3afa804ed85f71faf5b09f8cc4071826",
+      "public_id": "fabrix/products/product-028-hand-knit-market-tote",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751526/fabrix/products/product-028-hand-knit-market-tote.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 29,
+      "slug": "waffle-knit-cushion-cover",
+      "local_path": "/assets/photos/products/demo-product-29.jpg",
+      "sha256": "ef85b6fff5650eb86d7900286e3b6e6d0325c95e2d159c7605f81a4639586940",
+      "public_id": "fabrix/products/product-029-waffle-knit-cushion-cover",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751527/fabrix/products/product-029-waffle-knit-cushion-cover.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 30,
+      "slug": "woodland-wool-coasters",
+      "local_path": "/assets/photos/products/demo-product-30.jpg",
+      "sha256": "22b53dc5301a1167a19d44f3bd454c18dfa7c3b408623074bcbc83fa0f8525eb",
+      "public_id": "fabrix/products/product-030-woodland-wool-coasters",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751527/fabrix/products/product-030-woodland-wool-coasters.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 31,
+      "slug": "chunky-loop-wall-hanging",
+      "local_path": "/assets/photos/products/demo-product-31.jpg",
+      "sha256": "d02ffd5031fc8793423acdd5e634e940de1b2064fcac33573423032bfb2de258",
+      "public_id": "fabrix/products/product-031-chunky-loop-wall-hanging",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751528/fabrix/products/product-031-chunky-loop-wall-hanging.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 32,
+      "slug": "terracotta-taper-candle-set",
+      "local_path": "/assets/photos/products/demo-product-32.jpg",
+      "sha256": "f1fb2602c13ff6b8d4558e25287eea1406dd221d8d16d9ad113ea02f11edc531",
+      "public_id": "fabrix/products/product-032-terracotta-taper-candle-set",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751529/fabrix/products/product-032-terracotta-taper-candle-set.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 33,
+      "slug": "driftwood-stoneware-mug",
+      "local_path": "/assets/photos/products/demo-product-33.jpg",
+      "sha256": "c5548ae38e34bb019aaf10c6375cf5af371ec8bab1c9689e882631680f70301e",
+      "public_id": "fabrix/products/product-033-driftwood-stoneware-mug",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751529/fabrix/products/product-033-driftwood-stoneware-mug.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 34,
+      "slug": "pebble-glaze-serving-bowl",
+      "local_path": "/assets/photos/products/demo-product-34.jpg",
+      "sha256": "f22099295e60263e5eb76499d1172198d7884668d8c70524268d4a4135be1d0e",
+      "public_id": "fabrix/products/product-034-pebble-glaze-serving-bowl",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751530/fabrix/products/product-034-pebble-glaze-serving-bowl.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 35,
+      "slug": "soft-arch-ceramic-vase",
+      "local_path": "/assets/photos/products/demo-product-35.jpg",
+      "sha256": "d545ea04d2a5af5c576d18182d395669a8b37dad409b6fc7c2fe3b9ce685d354",
+      "public_id": "fabrix/products/product-035-soft-arch-ceramic-vase",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751531/fabrix/products/product-035-soft-arch-ceramic-vase.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 36,
+      "slug": "cloud-form-bud-vase",
+      "local_path": "/assets/photos/products/demo-product-36.jpg",
+      "sha256": "baed4abda7bcacecccc6236656ba7d4c373288798ba2d5adc3abe886be690e9d",
+      "public_id": "fabrix/products/product-036-cloud-form-bud-vase",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751532/fabrix/products/product-036-cloud-form-bud-vase.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 37,
+      "slug": "earthline-ceramic-planter",
+      "local_path": "/assets/photos/products/demo-product-37.jpg",
+      "sha256": "4a147aa7364077b36065a562a33d91c100513f3e6a02bba8592d0bbe1266e996",
+      "public_id": "fabrix/products/product-037-earthline-ceramic-planter",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751532/fabrix/products/product-037-earthline-ceramic-planter.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 38,
+      "slug": "pebble-footed-bowl",
+      "local_path": "/assets/photos/products/demo-product-38.jpg",
+      "sha256": "7874ce65d3f66842093a6ae897a359868eaf3c45689e872cb85dc5f9a22ee25f",
+      "public_id": "fabrix/products/product-038-pebble-footed-bowl",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751533/fabrix/products/product-038-pebble-footed-bowl.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 39,
+      "slug": "rounded-handle-tea-cup",
+      "local_path": "/assets/photos/products/demo-product-39.jpg",
+      "sha256": "2736f5860b192b13acdc1c271178993f38ac035f75a92c055b8e4b9a7ba02e0d",
+      "public_id": "fabrix/products/product-039-rounded-handle-tea-cup",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751536/fabrix/products/product-039-rounded-handle-tea-cup.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 40,
+      "slug": "layered-form-flower-vase",
+      "local_path": "/assets/photos/products/demo-product-40.jpg",
+      "sha256": "6c9e313a98db930e92733374318dd7b9cf91a645057c094911698aec6862f9c0",
+      "public_id": "fabrix/products/product-040-layered-form-flower-vase",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751540/fabrix/products/product-040-layered-form-flower-vase.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 41,
+      "slug": "textured-clay-soap-dish",
+      "local_path": "/assets/photos/products/demo-product-41.jpg",
+      "sha256": "3bca16b4ecd31bf0b63162eca2a2f1857c737b1fec62189b27d26ce1230a767d",
+      "public_id": "fabrix/products/product-041-textured-clay-soap-dish",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751545/fabrix/products/product-041-textured-clay-soap-dish.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 42,
+      "slug": "organic-rim-pasta-bowl",
+      "local_path": "/assets/photos/products/demo-product-42.jpg",
+      "sha256": "fe4231c144170d3b4e6847bd8ff5f7da89fe9175d60c63474efbb68a2a2ca062",
+      "public_id": "fabrix/products/product-042-organic-rim-pasta-bowl",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751550/fabrix/products/product-042-organic-rim-pasta-bowl.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 43,
+      "slug": "hand-thrown-table-bowl",
+      "local_path": "/assets/photos/products/demo-product-43.jpg",
+      "sha256": "c7367b44293983fb14b8f4c10844f8fe5c323ec8965d9f5a32743287013f349d",
+      "public_id": "fabrix/products/product-043-hand-thrown-table-bowl",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751554/fabrix/products/product-043-hand-thrown-table-bowl.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 44,
+      "slug": "geometric-wooden-bookends",
+      "local_path": "/assets/photos/products/demo-product-44.jpg",
+      "sha256": "53842acb76a9ee17c2ad16909b3b3fad91b3b5699d65afe8cb39339373b7a4c0",
+      "public_id": "fabrix/products/product-044-geometric-wooden-bookends",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751554/fabrix/products/product-044-geometric-wooden-bookends.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 45,
+      "slug": "minimal-oak-desk-organizer",
+      "local_path": "/assets/photos/products/demo-product-45.jpg",
+      "sha256": "f8131d3faefc680eccfa131b1dd527bec1eb145bb61aaeebe174ecea8480f5fe",
+      "public_id": "fabrix/products/product-045-minimal-oak-desk-organizer",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751555/fabrix/products/product-045-minimal-oak-desk-organizer.jpg",
+      "upload_status": "skipped"
+    },
+    {
+      "product_id": 46,
+      "slug": "carved-wooden-incense-holder",
+      "local_path": "/assets/photos/products/demo-product-46.jpg",
+      "sha256": "69e26177361e8833d61542fe4668c2daae013fc73e01a30eb2c7f5b33841fa9f",
+      "public_id": "fabrix/products/product-046-carved-wooden-incense-holder",
+      "secure_url": "https://res.cloudinary.com/eoapfeup/image/upload/v1797751555/fabrix/products/product-046-carved-wooden-incense-holder.jpg",
+      "upload_status": "skipped"
+    }
+  ]
+}

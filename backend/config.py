@@ -31,3 +31,24 @@ FRONTEND_ORIGINS = [
     ).split(",")
     if origin.strip()
 ]
+
+
+# Cloudinary credentials are read only from the environment/.env. Keep them
+# server-side; never serialize or log the API key, secret, or config URL.
+CLOUDINARY_CLOUD_NAME = os.getenv("CLOUDINARY_CLOUD_NAME", "").strip()
+CLOUDINARY_API_KEY = os.getenv("CLOUDINARY_API_KEY", "").strip()
+CLOUDINARY_API_SECRET = os.getenv("CLOUDINARY_API_SECRET", "").strip()
+CLOUDINARY_PRODUCT_FOLDER = "fabrix/products"
+
+
+def cloudinary_credentials() -> dict[str, str]:
+    """Return Cloudinary credentials without logging or exposing them."""
+    return {
+        "cloud_name": CLOUDINARY_CLOUD_NAME,
+        "api_key": CLOUDINARY_API_KEY,
+        "api_secret": CLOUDINARY_API_SECRET,
+    }
+
+
+def cloudinary_credentials_complete() -> bool:
+    return all(cloudinary_credentials().values())

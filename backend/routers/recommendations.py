@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import secrets
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
@@ -24,6 +25,27 @@ EVENT_WEIGHTS = {
     "CART_ADD": 2.0,
     "DISMISS": -4.0,
 }
+
+EVENT_REASON_LABELS = {
+    "PRODUCT_VIEW": "Based on products you viewed",
+    "FAVORITE_ADD": "Based on products you saved",
+    "CART_ADD": "Based on products in your cart",
+    "RECOMMENDATION_CLICK": "Based on recommendations you opened",
+}
+PRODUCT_CONTEXT_REASON = "Similar to this product"
+
+
+def _recency_key(event: RecommendationEvent) -> tuple[datetime, datetime, int]:
+    """Return a comparable, deterministic recency key for tie-breaking."""
+
+    def normalize(value: datetime | None) -> datetime:
+        if value is None:
+            return datetime.min
+        if value.tzinfo is not None:
+            return value.astimezone(timezone.utc).replace(tzinfo=None)
+        return value
+
+    return (normalize(event.occurred_at), normalize(event.created_at), event.id or 0)
 
 
 @router.post("/events", response_model=Message, status_code=status.HTTP_201_CREATED)
@@ -124,7 +146,7 @@ def recommend(
         candidates = [p for p in candidates if p.id != product_id]
 
     dismissed: set[int] = set()
-    signals: list[tuple[Product, float]] = []
+    signals: list[tuple[Product, RecommendationEvent]] = []
     if user and user.consent and user.personalization:
         events = db.scalars(
             select(RecommendationEvent).where(
@@ -154,18 +176,16 @@ def recommend(
                 # These events describe removal or exposure, not positive
                 # product preference, so they must not become interest signals.
                 continue
-            signals.append((product, event.weight))
+            signals.append((product, event))
 
     candidates = [p for p in candidates if p.id not in dismissed]
     scored: list[tuple[Product, float, str]] = []
     for candidate in candidates:
         score = 0.0
-        reasons: list[str] = []
+        content_match = 0.0
         if content_source:
-            content_match = 0.0
             if content_source.category == candidate.category:
                 content_match += 3.0
-                reasons.append("Similar category")
             if content_source.material and content_source.material == candidate.material:
                 content_match += 2.0
             if content_source.style and content_source.style == candidate.style:
@@ -177,21 +197,41 @@ def recommend(
             if source_tags and candidate_tags:
                 content_match += min(len(source_tags.intersection(candidate_tags)), 2) * 0.5
             score += content_match
-        for source, weight in signals:
+        best_reason: str | None = None
+        best_contribution = 0.0
+        best_recency: tuple | None = None
+        for source, event in signals:
+            weight = event.weight
             match = 0.0
             if source.category == candidate.category:
                 match += 3.0
-                reasons.append("Similar saved category")
             if source.material and source.material == candidate.material:
                 match += 2.0
             if source.style and source.style == candidate.style:
                 match += 1.0
             if source.artisan == candidate.artisan:
                 match += 2.0
-                reasons.append("From a studio you follow")
             score += match * weight
+            if match > 0.0:
+                contribution = match * weight
+                label = EVENT_REASON_LABELS.get(event.event_type)
+                if label and contribution > 0.0:
+                    recency = _recency_key(event)
+                    is_stronger = contribution > best_contribution + 1e-12
+                    is_tie = abs(contribution - best_contribution) <= 1e-12
+                    if best_recency is None or is_stronger or (
+                        is_tie and recency > best_recency
+                    ):
+                        best_reason = label
+                        best_contribution = contribution
+                        best_recency = recency
         score += (0.15 if candidate.featured else 0.0) + (candidate.rating / 50.0)
-        reason = reasons[0] if reasons else ("General pick" if not signals else "Handmade pick")
+        if content_source and content_match > 0.0:
+            reason = PRODUCT_CONTEXT_REASON
+        elif best_reason is not None:
+            reason = best_reason
+        else:
+            reason = "General pick" if not signals else "Handmade pick"
         scored.append((candidate, round(score, 3), reason))
 
     scored.sort(key=lambda row: (-row[1], row[0].id))
@@ -203,6 +243,8 @@ def recommend(
                 slug=product.slug,
                 name=product.name,
                 image=product.image,
+                cloudinary_url=product.cloudinary_url,
+                cloudinary_public_id=product.cloudinary_public_id,
                 price=product.price,
                 category=product.category,
                 artisan=product.artisan,

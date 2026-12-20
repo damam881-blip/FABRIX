@@ -245,6 +245,8 @@ class ProductOut(ORMModel):
     currency: str
     image: str | None = None
     images: list[str]
+    cloudinary_url: str | None = None
+    cloudinary_public_id: str | None = None
     description: str | None = None
     details: dict[str, Any]
     material: str | None = None
@@ -254,6 +256,7 @@ class ProductOut(ORMModel):
     materials: list[str]
     tags: list[str]
     stock: int
+    reserved_stock: int = 0
     available_stock: int
     rating: float
     reviews_count: int
@@ -367,6 +370,9 @@ class SellerOrderOut(ORMModel):
     total: float
     items: list["OrderItemOut"]
     created_at: datetime
+    order_number: str | None = None
+    customer_name: str | None = None
+    customer_email: str | None = None
 
 
 class OrderItemOut(ORMModel):
@@ -439,6 +445,21 @@ class StoreOut(ORMModel):
     notes: str | None
     submitted_at: datetime | None
     approved_at: datetime | None
+    created_at: datetime
+    owner_name: str | None = None
+    owner_email: str | None = None
+
+
+class AdminUserOut(ORMModel):
+    """Safe admin directory projection; never includes credentials."""
+    id: int
+    email: str
+    full_name: str
+    role: str
+    can_shop: bool
+    can_sell: bool
+    studio_name: str | None = None
+    is_active: bool
     created_at: datetime
 
 
@@ -542,6 +563,10 @@ class ReviewReportOut(ORMModel):
     status: str
     created_at: datetime
     resolved_at: datetime | None
+    review_message: str | None = None
+    review_rating: int | None = None
+    product_name: str | None = None
+    reviewer_name: str | None = None
 
 
 class ReviewReportList(BaseModel):
@@ -594,6 +619,8 @@ class RecommendationOut(ORMModel):
     slug: str
     name: str
     image: str | None
+    cloudinary_url: str | None = None
+    cloudinary_public_id: str | None = None
     price: float
     category: str
     artisan: str
